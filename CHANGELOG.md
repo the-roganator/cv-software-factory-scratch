@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/the-roganator/cv-software-factory-scratch/compare/v0.13.0...v0.13.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **patching:** report a pin the cluster does not run yet once it has stood half an hour ([1f9b95c](https://github.com/the-roganator/cv-software-factory-scratch/commit/1f9b95c5f7e9393a49663e313d9cfcf66af88fbf))
+
 ## [0.13.0](https://github.com/the-roganator/cv-software-factory-scratch/compare/v0.12.0...v0.13.0) (2026-11-26)
 
 
