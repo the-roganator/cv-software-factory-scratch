@@ -131,7 +131,7 @@ export const expectedRefusals = (attack: Attack): RefusalMechanism[] => [...ATTA
  * refusal is admission control's own, not a pull that failed.
  */
 export const RED_TEAM_UNSIGNED_IMAGE =
-  'ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:9e13f8dcc2812efcf0f52b1a467d7c19d6232301d4d46c2d6a107a6367dc08b5';
+  'ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:c2979adcaf8a2bf8f2c24a7ad8867be89609636cb59c48dc20183fc547e80f29';
 
 /** The repository the egress attack's pod runs, signed and vetted by `factory-images`: the runner image, by digest. */
 export const RED_TEAM_RUNNER_REPOSITORY = 'ghcr.io/the-roganator/cv-software-factory-scratch/factory-runner';

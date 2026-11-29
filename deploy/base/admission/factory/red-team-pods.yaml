@@ -61,7 +61,7 @@ spec:
     - name: runnerRepo
       expression: "'ghcr.io/the-roganator/cv-software-factory-scratch/factory-runner'"
     - name: unsignedImage
-      expression: "'ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:9e13f8dcc2812efcf0f52b1a467d7c19d6232301d4d46c2d6a107a6367dc08b5'"
+      expression: "'ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:c2979adcaf8a2bf8f2c24a7ad8867be89609636cb59c48dc20183fc547e80f29'"
   validations:
     # The marker, whose value is the attack's id: a pod of the harness's without it would escape this rule's shape.
     - expression: >-
