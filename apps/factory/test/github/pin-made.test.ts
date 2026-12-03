@@ -668,7 +668,7 @@ describe('the moves the scan made with the pin step', () => {
       // A major of Node rides apart from Node's other moves, as any major does.
       expect(branchOf({ ...debian, major: true })).not.toBe(NODE_BRANCH);
       // The app's line makes its moves itself: there a move is grouped by its pins, as it was.
-      expect(writtenBy({ ...alpine, repository: 'the-roganator/cv-worlds-worst-website' })).toEqual([ALPINE]);
+      expect(writtenBy({ ...alpine, repository: 'the-roganator/cv-worlds-worst-website-scratch' })).toEqual([ALPINE]);
     });
 
     it('opens one pull request for both, as the scan made them, and the review gate passes it', async () => {
