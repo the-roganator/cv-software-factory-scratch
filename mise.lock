@@ -9,13 +9,11 @@ specifiers = ["1.10"]
 
 [tools.argo-rollouts."platforms.linux-arm64"]
 checksum = "sha256:b2d414abbdde815f2985c26f58c8461c7949b253e4c23a83737817af34b3be70"
-checksum_source = "mise-versions"
 url = "https://github.com/argoproj/argo-rollouts/releases/download/v1.10.2/kubectl-argo-rollouts-linux-arm64"
 url_api = "https://api.github.com/repos/argoproj/argo-rollouts/releases/assets/709992889"
 
 [tools.argo-rollouts."platforms.linux-x64"]
 checksum = "sha256:355d62379d787a778f92903ce0b2fc1c1f4999d790d829370b6f1854a55f1cf9"
-checksum_source = "mise-versions"
 url = "https://github.com/argoproj/argo-rollouts/releases/download/v1.10.2/kubectl-argo-rollouts-linux-amd64"
 url_api = "https://api.github.com/repos/argoproj/argo-rollouts/releases/assets/709992879"
 
@@ -26,7 +24,6 @@ url_api = "https://api.github.com/repos/argoproj/argo-rollouts/releases/assets/7
 
 [tools.argo-rollouts."platforms.macos-x64"]
 checksum = "sha256:9778c10ca7a50b37ae5228697d8353cebe5ca35d936bbc88e734e78cf2fc6f05"
-checksum_source = "mise-versions"
 url = "https://github.com/argoproj/argo-rollouts/releases/download/v1.10.2/kubectl-argo-rollouts-darwin-amd64"
 url_api = "https://api.github.com/repos/argoproj/argo-rollouts/releases/assets/709992890"
 
@@ -37,13 +34,11 @@ specifiers = ["3.6"]
 
 [tools.argocd."platforms.linux-arm64"]
 checksum = "sha256:04a7b681d6c5eec193159705c5556114f8cba98abada4c17c3991124065e1964"
-checksum_source = "mise-versions"
 url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.3/argocd-linux-arm64"
 url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/788031600"
 
 [tools.argocd."platforms.linux-x64"]
 checksum = "sha256:3750cd7ed2a2ef05c640344b86f29aa99c9783e847c8f326c81e3900ad39412b"
-checksum_source = "mise-versions"
 url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.3/argocd-linux-amd64"
 url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/788029476"
 
@@ -54,7 +49,6 @@ url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/7880294
 
 [tools.argocd."platforms.macos-x64"]
 checksum = "sha256:21acb09f5bbf53ee04b213fa9e0d1ce80a5efa6ad597107084dbc7c09a601721"
-checksum_source = "mise-versions"
 url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.3/argocd-darwin-amd64"
 url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/788029471"
 
@@ -94,25 +88,21 @@ specifiers = ["0"]
 
 [tools.crane."platforms.linux-arm64"]
 checksum = "sha256:898c0cff975f898a33e8c4580bdafb0e7c02c7faa33374e946762f97c4ab7110"
-checksum_source = "mise-versions"
 url = "https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_arm64.tar.gz"
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/543544372"
 
 [tools.crane."platforms.linux-x64"]
 checksum = "sha256:0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0"
-checksum_source = "mise-versions"
 url = "https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz"
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/543544389"
 
 [tools.crane."platforms.macos-arm64"]
 checksum = "sha256:2231fc8df8806d20d680ff1225db44e095a55dd6ac1ae8eced4faf4b278b78fb"
-checksum_source = "mise-versions"
 url = "https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/543544436"
 
 [tools.crane."platforms.macos-x64"]
 checksum = "sha256:6fedd06a648c11335f0e8b9547e4783002c30e9336047fec292942cd518bb799"
-checksum_source = "mise-versions"
 url = "https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Darwin_x86_64.tar.gz"
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/543544434"
 
@@ -167,29 +157,29 @@ checksum = "sha256:9e0068e9ae18c441d27388190ee7f53ae65eba44bfe910b40bdac44c4b51f
 url = "https://get.helm.sh/helm-v4.3.2-darwin-amd64.tar.gz"
 
 [[tools.k3d]]
-version = "5.8.3"
+version = "5.9.0"
 backend = "aqua:k3d-io/k3d"
 specifiers = ["5"]
 
 [tools.k3d."platforms.linux-arm64"]
-checksum = "sha256:0b8110f2229631af7402fb828259330985918b08fefd38b7f1b788a1c8687216"
-url = "https://github.com/k3d-io/k3d/releases/download/v5.8.3/k3d-linux-arm64"
-url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/229450023"
+checksum = "sha256:03cde5cf23e6e8e67de5a039ecf26e5b85aca82fba3e5d13dadf904cd218a250"
+url = "https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-arm64"
+url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/436305757"
 
 [tools.k3d."platforms.linux-x64"]
-checksum = "sha256:dbaa79a76ace7f4ca230a1ff41dc7d8a5036a8ad0309e9c54f9bf3836dbe853e"
-url = "https://github.com/k3d-io/k3d/releases/download/v5.8.3/k3d-linux-amd64"
-url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/229450045"
+checksum = "sha256:06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0"
+url = "https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64"
+url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/436305793"
 
 [tools.k3d."platforms.macos-arm64"]
-checksum = "sha256:8da468daa7dc7cf7cdd4735f90a9bb05179fa27858250f62e3d8cdf5b5ca0698"
-url = "https://github.com/k3d-io/k3d/releases/download/v5.8.3/k3d-darwin-arm64"
-url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/229450067"
+checksum = "sha256:fe106541d5d0a3f18debcd4d432a16f8c0ce3e6ddc06f8fbb6f696a122313e00"
+url = "https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-darwin-arm64"
+url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/436305875"
 
 [tools.k3d."platforms.macos-x64"]
-checksum = "sha256:fd0f8e9e8ea4d8bc3674572ca6ed0833b639bf57c43c708616d937377324cfea"
-url = "https://github.com/k3d-io/k3d/releases/download/v5.8.3/k3d-darwin-amd64"
-url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/229450076"
+checksum = "sha256:b4aabc37534f95b9c764e7823f2df923f50d57600837aa60a06266cce47db732"
+url = "https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-darwin-amd64"
+url_api = "https://api.github.com/repos/k3d-io/k3d/releases/assets/436305915"
 
 [[tools.kubectl]]
 version = "1.37.3"
@@ -219,13 +209,11 @@ specifiers = ["5"]
 
 [tools.kustomize."platforms.linux-arm64"]
 checksum = "sha256:9867b76482cfc6d25b546abc1d2b5a32bd137505aba640649b4b378f64f6d68f"
-checksum_source = "mise-versions"
 url = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_linux_arm64.tar.gz"
 url_api = "https://api.github.com/repos/kubernetes-sigs/kustomize/releases/assets/621661325"
 
 [tools.kustomize."platforms.linux-x64"]
 checksum = "sha256:cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61"
-checksum_source = "mise-versions"
 url = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/kubernetes-sigs/kustomize/releases/assets/621661332"
 
@@ -236,30 +224,29 @@ url_api = "https://api.github.com/repos/kubernetes-sigs/kustomize/releases/asset
 
 [tools.kustomize."platforms.macos-x64"]
 checksum = "sha256:d08fb85846c3d977f0e2a66e7ff45f1b5264c294685e5e726e1a8bdfe0da8dee"
-checksum_source = "mise-versions"
 url = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_darwin_amd64.tar.gz"
 url_api = "https://api.github.com/repos/kubernetes-sigs/kustomize/releases/assets/621661334"
 
 [[tools.node]]
-version = "24.22.3"
+version = "24.23.0"
 backend = "core:node"
-specifiers = ["24.22.3"]
+specifiers = ["24.23.0"]
 
 [tools.node."platforms.linux-arm64"]
-checksum = "sha256:261af2af250dfd7e9f25cf151d1b2713a0adf8f10a9ad116c4947f68627affe8"
-url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-arm64.tar.gz"
+checksum = "sha256:bf65da170e4379961830989f2ae8e56cc537797ff836568da955ea66a267a7fd"
+url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-arm64.tar.gz"
 
 [tools.node."platforms.linux-x64"]
-checksum = "sha256:061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2"
-url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.gz"
+checksum = "sha256:87245483164e626bcc267117435d5642609c53df37a26cc51d9545cc9956b49a"
+url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.gz"
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:ff6e17d4874b76d272212b908cc020d6e815fba5a6c7eaaa06add725840307fd"
-url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz"
+checksum = "sha256:fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6"
+url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz"
 
 [tools.node."platforms.macos-x64"]
-checksum = "sha256:977614af0504c81045e7fd85596dbca0e5f951b96681516dadafedcca8c447f7"
-url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-x64.tar.gz"
+checksum = "sha256:fea7684ed898b204119a840a8283e7062eb61c5a185c1965996d2ebfc36ef666"
+url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-darwin-x64.tar.gz"
 
 [[tools.pnpm]]
 version = "12.23.0"
@@ -297,13 +284,11 @@ specifiers = ["3.15"]
 
 [tools.promtool."platforms.linux-arm64"]
 checksum = "sha256:ceb6d21493c37ca0b4513b147642797c68cf39a0f50a444d50e1e80c74f21b26"
-checksum_source = "mise-versions"
 url = "https://github.com/prometheus/prometheus/releases/download/v3.15.1/prometheus-3.15.1.linux-arm64.tar.gz"
 url_api = "https://api.github.com/repos/prometheus/prometheus/releases/assets/662697891"
 
 [tools.promtool."platforms.linux-x64"]
 checksum = "sha256:6a726885328ad9efebbf36e876ce2fb6225468a71fd1e7ce3ba666d5f4d97a84"
-checksum_source = "mise-versions"
 url = "https://github.com/prometheus/prometheus/releases/download/v3.15.1/prometheus-3.15.1.linux-amd64.tar.gz"
 url_api = "https://api.github.com/repos/prometheus/prometheus/releases/assets/662697731"
 
@@ -314,7 +299,6 @@ url_api = "https://api.github.com/repos/prometheus/prometheus/releases/assets/66
 
 [tools.promtool."platforms.macos-x64"]
 checksum = "sha256:c89fcb30045d8c394c9d93e96cbbee3aaf2448a48326b417e811eb4e528edf88"
-checksum_source = "mise-versions"
 url = "https://github.com/prometheus/prometheus/releases/download/v3.15.1/prometheus-3.15.1.darwin-amd64.tar.gz"
 url_api = "https://api.github.com/repos/prometheus/prometheus/releases/assets/662695728"
 
