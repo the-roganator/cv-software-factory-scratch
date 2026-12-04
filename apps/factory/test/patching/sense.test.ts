@@ -93,7 +93,7 @@ describe('the dependency sense', () => {
     expect(more).toEqual([]);
     expect(day?.appended_by).toBe('factory_patching');
     expect(day?.summary).toBe(
-      "The day's moves: 2 in cv-software-factory, 0 in cv-worlds-worst-website; the cluster runs what the list says",
+      "The day's moves: 2 in cv-software-factory-scratch, 0 in cv-worlds-worst-website-scratch; the cluster runs what the list says",
     );
     const payload = PAYLOADS['patching.read'].parse(day?.payload);
     expect(payload.repositories.map((r) => [r.repository, r.moves.length, r.scanned, r.failed])).toEqual([
@@ -305,7 +305,7 @@ describe('the dependency sense', () => {
     expect(said).toHaveLength(3);
     expect(said[0]?.msg).toBe('patching: 2 of the reads failed, so the day is not appended');
     expect(said[0]?.failed?.[0]).toBe(
-      "the moves of the-roganator/cv-software-factory: The factory's App cannot read the scan's moves: it lacks `actions: read`.",
+      "the moves of the-roganator/cv-software-factory-scratch: The factory's App cannot read the scan's moves: it lacks `actions: read`.",
     );
     expect(said[2]?.failed).toEqual(["the cluster's pods: GET /api/v1/pods answered 403: forbidden"]);
   });
@@ -327,13 +327,13 @@ describe('the dependency sense', () => {
         ? pod('factory', 'line-7d9f-abcde', [
             {
               name: 'line',
-              image: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(12)}`,
-              imageID: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(12)}`,
+              image: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(12)}`,
+              imageID: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(12)}`,
             },
           ])
         : p,
     );
-  const KEY = `not-running ${FACTORY} ghcr.io/the-roganator/cv-software-factory/factory@${digest(1)}`;
+  const KEY = `not-running ${FACTORY} ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(1)}`;
   const minutes = (n: number) => new Date(Date.parse(READ) + n * 60_000).toISOString();
   const storedRows = async () =>
     (await days()).map((d) => PAYLOADS['patching.read'].parse(d.payload).rows.map((r) => r.row));
@@ -463,8 +463,8 @@ describe('the dependency sense', () => {
     pod('factory', name, [
       {
         name: name.split('-')[0] ?? name,
-        image: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(d)}`,
-        imageID: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(d)}`,
+        image: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(d)}`,
+        imageID: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(d)}`,
       },
     ]);
   /** The factory's list with its image at `d`, as the scan of the commit that pins it gives it. */
@@ -473,8 +473,8 @@ describe('the dependency sense', () => {
       i === 0
         ? {
             ...image,
-            item: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(d)}`,
-            image: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(d)}`,
+            item: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(d)}`,
+            image: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(d)}`,
             digests: [digest(d)],
           }
         : image,
@@ -957,8 +957,8 @@ describe("the sense's sends to triage", () => {
     const behind = pod('factory', 'line-7d9f-abcde', [
       {
         name: 'line',
-        image: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(12)}`,
-        imageID: `ghcr.io/the-roganator/cv-software-factory/factory@${digest(12)}`,
+        image: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(12)}`,
+        imageID: `ghcr.io/the-roganator/cv-software-factory-scratch/factory@${digest(12)}`,
       },
     ]);
     const waiting = new PatchingSense({
