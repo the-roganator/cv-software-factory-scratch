@@ -16,6 +16,7 @@ import { pinNextBranch, treeSource } from '../../src/github/pin-guard.ts';
 import {
   branchOf,
   carriedBy,
+  endedBy,
   issueOf,
   namedMajor,
   PASS_MS,
@@ -523,6 +524,72 @@ describe('the pin watch’s issues', () => {
     read = { ...day(scanned, rest, 42_000_000_103), waiting: [] };
     await w.pass();
     expect(issue?.state).toBe('closed');
+  });
+
+  it('closes an issue whose why was its own target alone once the scan holds a later one, and keeps one of the pin’s', async () => {
+    const repo = new FakeRepo(FILES);
+    const scanned = repo.main;
+    // A version for a pin that names a digest: the watch cannot write it on the pin's line, as #1313's could not.
+    const sbom = move({
+      name: 'ghcr.io/example/sbom-tool',
+      pins: [{ file: 'deploy/images/sbom-tool/Dockerfile', line: 2 }],
+      from: 'v1.54.0',
+      to: 'version 8.1.0',
+      lane: 'worker',
+    });
+    const all = [...factoryMoves(), sbom];
+    const cd = all.find((m) => m.name === 'example-cd') as ReadMove;
+    let read: Moves = day(scanned, all);
+    const w = harness(repo, () => read);
+    await w.pass();
+    const notOnLines = repo.issues.find((i) => i.title.startsWith('Move ghcr.io/example/sbom-tool'));
+    const workflow = repo.issues.find((i) => i.title.startsWith('Move example-cd'));
+    expect(notOnLines?.body).toContain("The watch cannot write it on its pins' lines");
+    expect(workflow?.state).toBe('open');
+    const held = (m: ReadMove, to: string, index: number) => ({
+      index,
+      name: m.name,
+      pins: m.pins,
+      from: m.from,
+      lockfile: false as const,
+      why: 'content' as const,
+      to,
+      until: '2026-11-12T04:15:00Z',
+      clears: m.clears,
+      findings: [],
+    });
+    const rest = all.filter((m) => m !== sbom && m !== cd);
+    const later = held(sbom, `image v1.55.0@${digest('sbom-tool/new')}`, 1);
+    const workflowHeld = held(cd, 'chart example-cd 10.16.0', 3);
+    // Its own target still held beside the later one, as a fix's and a routine update's can be: it stays.
+    read = { ...day(scanned, rest, 42_000_000_102), waiting: [later, held(sbom, 'version 8.1.0', 2), workflowHeld] };
+    await w.pass();
+    expect(notOnLines?.state).toBe('open');
+    read = { ...day(scanned, rest, 42_000_000_103), waiting: [later, workflowHeld] };
+    await w.pass();
+    expect(notOnLines?.state).toBe('closed');
+    expect(notOnLines?.comments.at(-1)).toContain('holds this pin for a later target');
+    // A workflow's pin is a person's whatever its target: its issue stays for the scan that lists it again.
+    expect(workflow?.state).toBe('open');
+  });
+
+  it('ends an issue by a later target only for a why of its own target', () => {
+    const body = (why: string) =>
+      `<!-- factory: pin-target ${encodeURIComponent('version 8.1.0')} -->\nThe watch cannot write it on its pins' lines (${why}): move it by hand.`;
+    const later = `image v1.55.0@${digest('sbom-tool/new')}`;
+    expect(endedBy(body('Dockerfile:2 pins a digest the target does not name'), later)).toBe(true);
+    expect(endedBy(body("its target, version 8.1.0, is not a version or digest a pin's line writes"), later)).toBe(
+      true,
+    );
+    // The line's or the file's: the later target meets them too.
+    expect(endedBy(body('Dockerfile:2 does not write v1.54.0 once as a word of its own'), later)).toBe(false);
+    expect(endedBy(body('Dockerfile is not a file the watch can read'), later)).toBe(false);
+    expect(endedBy(body("Dockerfile:2 is not x's pin at v1.54.0 now: main moved since the scan"), later)).toBe(false);
+    // Its own target held, or none written: nothing ends.
+    expect(endedBy(body('Dockerfile:2 pins a digest the target does not name'), 'version 8.1.0')).toBe(false);
+    expect(
+      endedBy("The watch cannot write it on its pins' lines (x pins a digest the target does not name)", later),
+    ).toBe(false);
   });
 
   it('leaves an issue Martin closed, until its move has a later target', async () => {
