@@ -54,7 +54,8 @@
  *   earlier commit) has had nothing undone on it, and the move is made.
  * - **A pull request with no move left** is closed, with a sentence, and so is the issue of a move that is gone. A
  *   move the scan holds for its content's day (`Moves.waiting`, why `content`) is not gone: the pull request that
- *   carries it, and its issue, are left as they are for the scan that lists it again, said once in the log. One the
+ *   carries it, and its issue, are left as they are for the scan that lists it again, said once in the log; but an
+ *   issue whose why was the target it was written for alone, which the later target held ends, is closed (`endedBy`). One the
  *   scan refused as no better than the pin is gone, and the close says so. A scan that does not say what waits is
  *   read by its moves alone.
  * - **In the app's repository it keeps the issues alone** (`ISSUE_REPOS`): the app's moves are its line's, made from
@@ -279,6 +280,9 @@ const ISSUE_MARK = /<!-- factory: pin-issue ([a-z0-9][a-z0-9.-]*) -->/;
 /** The target, URI-encoded, so nothing in it can end the comment it is in. */
 const TARGET_MARK = /<!-- factory: pin-target ([A-Za-z0-9%._~!*'()-]*) -->/;
 const targetMark = (target: string) => encodeURIComponent(target);
+/** The two reasons the watch cannot write a move on its pins' lines that are its target's, not the line's (`endedBy`). */
+const DIGEST_UNNAMED = 'pins a digest the target does not name';
+const NOT_WRITABLE = "is not a version or digest a pin's line writes";
 /**
  * The mark that says which edits a pull request's branch was committed with: a change of them commits again, and a pull
  * request Martin closed is found again by it.
@@ -426,7 +430,7 @@ export function editAt(
         return { reason: moved };
     }
     const to = each.to(digest !== undefined);
-    if (to === undefined) return { reason: `${at} pins a digest the target does not name` };
+    if (to === undefined) return { reason: `${at} ${DIGEST_UNNAMED}` };
     return { file: pin.file, line: pin.line, from: written, to };
   }
   return { reason: `${at} does not write ${from} once as a word of its own` };
@@ -775,6 +779,25 @@ export function issueWhy(move: ReadMove, why?: string, kind: RefusalKind = 'othe
   if (move.lane === 'none') return { issue: 'none' };
   if (move.pins.some((pin) => pin.file.startsWith('.github/'))) return { issue: 'workflow' };
   return { issue: 'other' };
+}
+
+/**
+ * Whether a later target the scan holds for its content's day ends what an issue asks: one written for another target
+ * (`pin-target`), whose why was that target's alone. The watch could not write it on its pins' lines (a digest the
+ * target does not name, or a target no pin's line writes), the pin step
+ * refused it, its merge was undone on `main`, alone or with another move, or its line is no longer built. A workflow's
+ * pin, a bench run, a pin only a person writes, a branch someone else holds, a history the watch cannot read and
+ * GitHub's refusal hold whatever the target, and their issue stays for the scan that lists the move again.
+ */
+export function endedBy(body: string | null | undefined, held: string | undefined): boolean {
+  const text = body ?? '';
+  const written = TARGET_MARK.exec(text)?.[1];
+  if (written === undefined || held === undefined || written === targetMark(held)) return false;
+  // Of the lines' reasons, only the target's: a line that does not write the pin once, a file the watch cannot read,
+  // or a main that moved since the scan, holds for the later target too.
+  if (text.includes(NOT_ON_LINES)) return text.includes(DIGEST_UNNAMED) || text.includes(NOT_WRITABLE);
+  const why = issueWhyOf(text)?.issue;
+  return why === 'refused' || why === 'reverted' || why === 'with-reverted' || why === 'none';
 }
 
 /**
@@ -1527,7 +1550,7 @@ export function pinWatch(deps: PinWatchDependencies, repo: string): Watch {
         !target ||
         (target.kind !== 'image' && target.kind !== 'chart' && target.kind !== 'k3s' && target.kind !== 'version')
       ) {
-        want(move, `its target, ${move.to || 'none'}, is not a version or digest a pin's line writes`);
+        want(move, `its target, ${move.to || 'none'}, ${NOT_WRITABLE}`);
         continue;
       }
       const twice = [...new Set(move.pins.flatMap((pin) => byPlace.get(`${pin.file}:${pin.line}`) ?? []))];
@@ -1927,13 +1950,19 @@ export function pinWatch(deps: PinWatchDependencies, repo: string): Watch {
     }
     for (const [key, issue] of issues) {
       if (issue.state !== 'open' || wanted.has(key) || !(every || ownIssues.has(key))) continue;
-      // Its move held for its content's day: the issue stays for the scan that lists it again.
-      if ([...held.content].some((name) => segmentOf(name) === key)) continue;
+      // Its move held for its content's day: the issue stays for the scan that lists it again, but for one that asks
+      // what only the target it was written for needed, which the later target held ends.
+      // Each target held for the pin, a fix's and a routine update's alike, must end it.
+      const waits = (read.waiting ?? []).filter((each) => each.why === 'content' && segmentOf(each.name) === key);
+      const ended = waits.length > 0 && waits.every((each) => endedBy(issue.body, each.to));
+      if (waits.length && !ended) continue;
       await actions.closeIssue(
         repo,
         issue.number,
         'completed',
-        `${RunText(day)} no longer lists this move as one the App cannot make: it is moved, made by a pull request of the factory's, or the scan has nothing left to move it for.`,
+        ended
+          ? `${RunText(day)} holds this pin for a later target's content, and what this issue asks was for the target it was written for alone: the scan lists the move again once that content has waited its day.`
+          : `${RunText(day)} no longer lists this move as one the App cannot make: it is moved, made by a pull request of the factory's, or the scan has nothing left to move it for.`,
       );
       acted.set(issue.number, { at: stamp(), did: 'closed' });
       log.info({ repo, number: issue.number, key }, 'closed a pin issue whose move is gone');
