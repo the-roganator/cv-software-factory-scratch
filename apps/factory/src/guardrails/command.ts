@@ -123,7 +123,7 @@ export async function run(args: string[]): Promise<number> {
     }
   }
   const commit = (await exec('git', ['-C', ROOT, 'rev-parse', 'HEAD'])).stdout.trim();
-  const context_ = (process.env.KUBE_CONTEXT ?? 'k3d-software-factory').trim();
+  const context_ = (process.env.KUBE_CONTEXT ?? 'k3d-software-factory-scratch').trim();
   const sql = connect(process.env.DATABASE_URL);
   const writer = new EventWriter(sql, { kind: 'real', artifacts: new DiskArtifacts('/nonexistent') });
   const tmp = await mkdtemp(join(tmpdir(), 'guardrails-'));
@@ -138,7 +138,7 @@ export async function run(args: string[]): Promise<number> {
       ) as T,
     firstParent: async () =>
       (await exec('git', ['-C', ROOT, 'rev-list', '--first-parent', '-n', '300', 'HEAD'])).stdout.trim().split('\n'),
-    appKey: async (entry = 'factory-github-app-key') => {
+    appKey: async (entry = 'scratch-factory-github-app-key') => {
       const { stdout } = await exec('security', ['find-generic-password', '-s', entry, '-w']);
       return Buffer.from(stdout.trim(), 'base64').toString('utf-8');
     },
