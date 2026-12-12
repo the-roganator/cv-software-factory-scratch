@@ -42,15 +42,15 @@ out="${REFUSALS_OUT:-$here/../deploy/test/admission-refusals.json}"
 taken=$(node "$here/policy-hash.ts" admission-refusals)
 
 # Signed builds: the factory's and its browser's from commit 22bcfa0, the app's from f68c10c.
-factory=ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:a717cec3e06dd4a0df6c6e7b945c4208807560fa03008149e7b096e8a134a667
-website=ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142
-browser=ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:b05dba2a5e0ab0188a39e37f0cc23090d8af30430283f89b603407e52af2ab86
+factory=ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:25069b7b7fcf51339097d15a86c91ace870618a19623d22316a61364741d6cfd
+website=ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea3fe8e36cd7a61274dbea255197ecce032db691513558c8a5e636c3f30ac555
+browser=ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:20eb94df7ce609dbea1c32f7a5a99f92cd29d12a4e1458baa50cd432e8349ffb
 # The amd64 manifests inside the factory's build and the app's, which carry no signature of their own.
-factory_unsigned=ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d
-website_unsigned=ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:9d3c63c55c4307cdcc2f38f96b7006be274c353302e9ee0a3d2d8bdb13a152c8
+factory_unsigned=ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:61b01732932a9425c5eddc206c8962960e9b9db225ff8434fd72f4bf65c4dc63
+website_unsigned=ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:652be35d0dc352590153ac30165bcacae503bde01fa1db5b50cd9399f2471696
 # The arm64 manifests inside the factory's build and its browser's, which other-identity.yml signed.
-factory_other=ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6
-browser_other=ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:ba64363b2157a0acd8409c71ccb17d2d76288939a804e175cdc4fe858564568a
+factory_other=ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:03d1444a207cfc6a35c36856064376566d66cd960c901c048dbf300626caf441
+browser_other=ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:a231fef7de7ad258485aa77827f4b895c36935a74dfe18187587cd15f1d09115
 flagd=ghcr.io/open-feature/flagd:v0.16.3@sha256:a11ae82ec6e40e89edae4327392a1e4ffc03e211f1b724879bb35b2e4f271bb3
 
 # Who signed each image of ours, read once, by digest, and what each case needs of it. Kept aside with the answers.
