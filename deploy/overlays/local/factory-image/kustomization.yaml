@@ -16,15 +16,15 @@ resources:
 - ../../../base/line-reads-admission
 - ../../../base/patching-reads-pods
 images:
-- digest: sha256:b48b904f092e7dae59164453debe1521c170a91f1a8ea34f0df2477e1088dcf0
+- digest: sha256:fde70556c06f07786b106bf1867b22544cf941c9b6ab1c6e5665194747ae888f
   name: factory
-  newName: ghcr.io/the-roganator/cv-software-factory/factory
-- digest: sha256:3f48d97645aa8b41b69602c62258e7b14f52cd53c94f8af130d3e0c041dfd3bd
+  newName: ghcr.io/the-roganator/cv-software-factory-scratch/factory
+- digest: sha256:8861feb59d56167cf2059e17488d508544e490b4ae5c55d11514a91102a746ba
   name: factory-browser
-  newName: ghcr.io/the-roganator/cv-software-factory/factory-browser
-- digest: sha256:ce9fd08e253a0d15a700f53e87b11167c3d67db246d22fe8505efaa4b230fd54
+  newName: ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser
+- digest: sha256:5c5e63aa70baa8ecc73203af830c1250684c98e24ec04b98a24d791507a40559
   name: factory-runner
-  newName: ghcr.io/the-roganator/cv-software-factory/factory-runner
+  newName: ghcr.io/the-roganator/cv-software-factory-scratch/factory-runner
 # The line starts runners with the runner image it is pinned to here, so its reference goes into the line's settings.
 replacements:
 - source:
