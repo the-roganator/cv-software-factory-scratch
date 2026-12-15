@@ -105,7 +105,7 @@ describe('the derivation, made again with the answers the scan had (C-1)', () =>
   };
   /** The scan's move of the package, a High's fix, as the worker reads it with the state's key. */
   const read = {
-    repository: 'the-roganator/cv-software-factory',
+    repository: 'the-roganator/cv-software-factory-scratch',
     index: 1,
     name: 'a package in `pnpm-lock.yaml`',
     pins: [{ file: 'pnpm-lock.yaml', line: 0 }],

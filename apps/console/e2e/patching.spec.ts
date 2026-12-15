@@ -197,17 +197,17 @@ test('a row opens in place, one at a time: why it waits, what failed and its run
   await expect(more.locator('p.failed-run')).toHaveText('database tests · failed · try 3 of 3 · its run ↗');
   await expect(more.locator('p.failed-run a')).toHaveAttribute(
     'href',
-    'https://github.com/the-roganator/cv-software-factory/actions/runs/19220481337',
+    'https://github.com/the-roganator/cv-software-factory-scratch/actions/runs/19220481337',
   );
   await expect(more.getByRole('link', { name: 'Open #1348 on GitHub (opens GitHub in a new tab)' })).toHaveAttribute(
     'href',
-    'https://github.com/the-roganator/cv-software-factory/pull/1348',
+    'https://github.com/the-roganator/cv-software-factory-scratch/pull/1348',
   );
   await expect(more).toContainText('Left as it is, the scan fails from');
   await expect(more).toContainText('Clears · 60 findings');
   await expect(more.getByRole('link', { name: /Code scanning/ })).toHaveAttribute(
     'href',
-    'https://github.com/the-roganator/cv-software-factory/security/code-scanning',
+    'https://github.com/the-roganator/cv-software-factory-scratch/security/code-scanning',
   );
 
   const logs = row(page, 'example-logs');
@@ -232,14 +232,14 @@ test('under the rows, each repository’s open findings; Martin’s counts link 
   await expect(factory.getByRole('link')).toHaveCount(4);
   await expect(
     factory.getByRole('link', { name: '12 Critical: in the factory’s code scanning (opens GitHub in a new tab)' }),
-  ).toHaveAttribute('href', scanning('cv-software-factory', 'critical'));
+  ).toHaveAttribute('href', scanning('cv-software-factory-scratch', 'critical'));
   await expect(factory.locator('a.crit')).toHaveText('C12');
   // A zero is no link: there is nothing to see. A screen reader hears it once, after the row's words.
   await expect(app.getByRole('link')).toHaveCount(3);
   await expect(app.locator('.sr')).toHaveText('Open in the app: 0 Critical');
   await expect(
     app.getByRole('link', { name: '4 High: in the app’s code scanning (opens GitHub in a new tab)' }),
-  ).toHaveAttribute('href', scanning('cv-worlds-worst-website', 'high'));
+  ).toHaveAttribute('href', scanning('cv-worlds-worst-website-scratch', 'high'));
 
   await endAdminService(page);
   await patching(page, 'visitor');
@@ -307,7 +307,7 @@ test('Martin’s linked counts still say the unrated, which have no column and s
   const payload = {
     ...sent,
     repositories: sent.repositories.map((r) =>
-      r.repository.endsWith('/cv-worlds-worst-website') && r.totals?.open
+      r.repository.endsWith('/cv-worlds-worst-website-scratch') && r.totals?.open
         ? { ...r, totals: { ...r.totals, open: { ...r.totals.open, unknown: 3 } } }
         : r,
     ),
@@ -477,7 +477,9 @@ test('a day the sense read long ago says so, in the summary, the sheet and the c
 });
 
 test('the address opens the sheet at a row: opened, scrolled to and focused', async ({ page }) => {
-  await page.goto(`${consoleUrl()}&move=${encodeURIComponent('the-roganator/cv-software-factory example/sidecar')}`);
+  await page.goto(
+    `${consoleUrl()}&move=${encodeURIComponent('the-roganator/cv-software-factory-scratch example/sidecar')}`,
+  );
   await expect(sheet(page)).toBeVisible();
   await expect(row(page, 'example/sidecar')).toHaveAttribute('aria-expanded', 'true');
   await expect(row(page, 'example/sidecar')).toBeInViewport();
