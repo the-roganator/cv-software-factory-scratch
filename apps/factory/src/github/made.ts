@@ -22,13 +22,14 @@
  * Nothing here runs anything: it says which move is made so and what it is, and seals and opens what the scan made.
  */
 
+import { waitDays } from '../../../../policy/vulnerabilities.ts';
 import type { Move as PinStepMove } from '../../../runner/src/pins.ts';
-import { moveOf } from '../patching/sends.ts';
+import { moveOf } from '../patching/move-of.ts';
 import { readTarget } from '../vulnerabilities/fixes.ts';
 import { APP, isRoutine } from '../vulnerabilities/moves.ts';
+import type { MoveFinding, ReadMove } from '../vulnerabilities/read-moves.ts';
 import { bringsPins, libraryOf, runsNode } from '../vulnerabilities/registry.ts';
 import { openJson, StateError, sealJson } from '../vulnerabilities/state.ts';
-import type { MoveFinding, ReadMove } from './scanning.ts';
 
 /** The scan's artifact of the moves it made, and the file in it. */
 export const MADE_ARTIFACT = 'pins';
@@ -184,6 +185,72 @@ export function writtenBy(move: Pick<ReadMove, 'lockfile' | 'pins' | 'name' | 'r
   return [...new Set(files)].sort();
 }
 
+/** A Dockerfile's `FROM` that pins an image by its tag and digest: the image, as the pin step reads one. */
+const FROM =
+  /^\s*FROM\s+(?:--platform=\S+\s+)?([^\s:@/]+(?::\d+)?(?:\/[^\s:@/]+)*):[\w][\w.-]{0,127}@sha256:[0-9a-f]{64}/i;
+const MANIFEST = /(^|\/)package\.json$/;
+
+/** A file the pin step wrote for a group: its path, and its text at the commit the scan read and as the step left it. */
+export interface Wrote {
+  path: string;
+  before: string;
+  after: string;
+}
+
+/**
+ * Why a file the pin step wrote for a group is not one its moves write, or nothing: the first such file, in words.
+ * What a group may write is worked out from the scan's own moves, never from what the step made of them:
+ *
+ * - the lockfile and the manifests, whose ranges a package's move moves, only where a move is a lockfile's or an
+ *   image's that brings a library (`libraryOf`);
+ * - `mise.toml` and `mise.lock`, only where a move is Node's or an image's that runs Node, which brings its Node; and
+ *   `mise.lock` alone for any other tool mise pins;
+ * - any other file only where each line that changed is a `FROM`, as the commit the scan read has it, of an image the
+ *   group moves: the move's own, or, where the group moves Node, any image that runs it, as the step moves Node at
+ *   every `FROM` that does (apps/runner/src/pins.ts's `moveNode`).
+ *
+ * The scan's `scanned` list is no source for the last: it names each image once, at one of its pins, and two
+ * Dockerfiles may pin one image. What a move writes inside a file it may write is the guard's to hold
+ * (pin-guard.ts's `madeRefusal`), and the review gate's, which makes the group again and compares.
+ */
+export function strays(moves: readonly Pick<ReadMove, 'lockfile' | 'pins' | 'name' | 'to'>[], wrote: readonly Wrote[]) {
+  const files = new Set<string>();
+  const images = new Set<string>();
+  let manifests = false;
+  let node = false;
+  const locks = (paths: string[]) => {
+    for (const path of paths) files.add(path);
+    manifests = true;
+  };
+  const nodes = () => {
+    for (const path of MISE_FILES) files.add(path);
+    node = true;
+  };
+  for (const move of moves) {
+    if (move.lockfile) locks(move.pins.map((pin) => pin.file).filter((file) => LOCKFILE.test(file)));
+    else if (move.name === 'node') nodes();
+    else if (readTarget(move.to)?.kind === 'image' && !move.pins.some((pin) => MISE.test(pin.file))) {
+      if (!bringsPins(move.name)) continue;
+      images.add(move.name);
+      if (runsNode(move.name)) nodes();
+      if (libraryOf(move.name)) locks(['pnpm-lock.yaml']);
+    } else if (move.pins.some((pin) => pin.file === 'mise.lock')) files.add('mise.lock');
+  }
+  for (const { path, before, after } of wrote) {
+    if (files.has(path) || (manifests && MANIFEST.test(path))) continue;
+    const [was, now] = [before.split('\n'), after.split('\n')];
+    const line = was.length === now.length ? was.find((each, at) => each !== now[at] && !moved(each)) : '';
+    if (line !== undefined) return `${path} is not a file these moves write`;
+  }
+  return undefined;
+
+  /** Whether a line is a `FROM` of an image the group moves. */
+  function moved(line: string): boolean {
+    const image = FROM.exec(line)?.[1];
+    return image !== undefined && (images.has(image) || (node && runsNode(image)));
+  }
+}
+
 /** The tool whose entry in `mise.lock` holds a line: the nearest `[[tools.<name>]]` at or above it. */
 export function toolAt(lock: string, line: number): string | undefined {
   const lines = lock.split('\n');
@@ -208,7 +275,14 @@ export function stepOf(move: ReadMove, lock: string | undefined): PinStepMove | 
   if (move.lockfile || move.name === 'node' || (image && bringsPins(move.name))) {
     const made = moveOf(move.repository, move);
     if (typeof made === 'string') return made;
-    return { ecosystem: made.ecosystem, name: made.name, from: made.from, to: made.to, ...routineStep(move) };
+    return {
+      ecosystem: made.ecosystem,
+      name: made.name,
+      from: made.from,
+      to: made.to,
+      ...routineStep(move),
+      ...waitStep(move),
+    };
   }
   const pin = move.pins.find((each) => each.file === 'mise.lock');
   if (!pin) return `${move.name} is pinned in no entry of mise.lock`;
@@ -218,7 +292,14 @@ export function stepOf(move: ReadMove, lock: string | undefined): PinStepMove | 
   const to =
     target?.kind === 'tool' ? target.version : target?.kind === 'image' ? target.tag.replace(/^v/, '') : undefined;
   if (!to) return `${move.name} moves to ${move.to || 'nothing'}, which is no release of ${tool}`;
-  return { ecosystem: 'tool', name: tool, from: move.from.replace(/^v/, ''), to, ...routineStep(move) };
+  return {
+    ecosystem: 'tool',
+    name: tool,
+    from: move.from.replace(/^v/, ''),
+    to,
+    ...routineStep(move),
+    ...waitStep(move),
+  };
 }
 
 /**
@@ -228,6 +309,93 @@ export function stepOf(move: ReadMove, lock: string | undefined): PinStepMove | 
  */
 export const routineStep = (move: Pick<ReadMove, 'clears' | 'lane'>): Pick<PinStepMove, 'routine'> =>
   isRoutine(move) ? { routine: true } : {};
+
+/**
+ * What tells the pin step the days a move waited before the scan listed it: the table's, by the rating the scan
+ * reports for each finding the move clears and whether it crosses a major (`waitDays`, policy/vulnerabilities.ts), the
+ * one rule the scan lists it by. The step holds Node's release and a tool's to them, and lets a package's fixed
+ * release in sooner than the rest of what pnpm resolves where they are fewer than a routine update's
+ * (apps/runner/src/pins.ts). The scan's pins job, the review gate and the line each give the step the same.
+ */
+export const waitStep = (move: Pick<ReadMove, 'findings' | 'major'>): { days: number } => ({
+  days: waitDays(
+    move.findings.map((each) => each.severity),
+    move.major,
+  ),
+});
+
+/**
+ * The days of the scan's move that a move sent to the line is (`waitStep`): the one whose reading
+ * as a signal (`moveOf`) has its ecosystem, its name and its target. The longest where two are; none where the scan
+ * lists no such move, and the step then holds it a routine update's days.
+ */
+export function daysFor(
+  sent: Pick<PinStepMove, 'ecosystem' | 'name' | 'to'>,
+  moves: readonly ReadMove[],
+): number | undefined {
+  const days = moves.flatMap((move) => {
+    const made = moveOf(move.repository, move);
+    return typeof made !== 'string' &&
+      made.ecosystem === sent.ecosystem &&
+      made.name === sent.name &&
+      made.to === sent.to
+      ? [waitStep(move).days]
+      : [];
+  });
+  return days.length ? Math.max(...days) : undefined;
+}
+
+/**
+ * The kinds of refusal the pin step gives a move (apps/runner/src/pins.ts), by what will make the move go: a release
+ * inside the days the step holds it to, one published with weaker provenance than the release before, an install script not
+ * allowed, a copy only an override would move, a routine update pnpm resolved to a newer release than the scan
+ * listed, a release mise could not lock; and anything else.
+ */
+export type RefusalKind = 'young' | 'provenance' | 'script' | 'override' | 'resolved' | 'lock' | 'other';
+
+/**
+ * The kind of a refusal, from the step's one line of it (`MadeGroup.refused`), which carries pnpm's or mise's own
+ * reason or the step's: read for the words each tool and the step use, and never repeated where the public reads.
+ *
+ * - `provenance`: pnpm's `High-risk trust downgrade … (possible package takeover)`, its `trustPolicy`.
+ * - `override`: the step's own, of a copy its parents hold below the target: `… so it needs an override in
+ *   pnpm-workspace.yaml`.
+ * - `script`: pnpm's `… has to be built but the build scripts were ignored`, and its `allowBuilds`.
+ * - `young`: pnpm's `… does not meet the minimumReleaseAge constraint: … within the minimumReleaseAge cutoff`, and
+ *   the step's own of Node and of a tool, `… within the 7 days its move waits`.
+ * - `resolved`: the step's own, of a routine update whose manifests' copy pnpm put past the target, at a release the
+ *   range admits where pnpm would not take the target itself: `pnpm resolved … to …, past the … asked for: a routine
+ *   update …` (`RESOLVED_PAST`).
+ * - `lock`: anything else `mise lock` refused, which the step says as `mise refused …`.
+ *
+ * Each is a phrase with a space in it or a setting's name in capitals, which no package's name can be, so a package
+ * named for one of them reads as `other`, which claims nothing.
+ */
+export function refusalKind(reason: string): RefusalKind {
+  if (/\btrust downgrade\b|\bERR_PNPM_TRUST_DOWNGRADE\b/.test(reason)) return 'provenance';
+  if (/ needs an override in pnpm-workspace\.yaml/.test(reason)) return 'override';
+  if (/ build scripts were ignored\b| under allowBuilds\b|\bERR_PNPM_IGNORED_BUILDS\b/.test(reason)) return 'script';
+  if (/\bminimumReleaseAge (?:constraint|cutoff)\b| within the \d+ days? its move waits\b/.test(reason)) return 'young';
+  if (RESOLVED_PAST.test(reason)) return 'resolved';
+  if (/^mise refused /.test(reason)) return 'lock';
+  return 'other';
+}
+
+/** A release as the step's own line names one: a version, and nothing else. */
+const RELEASE = String.raw`\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?`;
+/**
+ * The step's own line for a routine update pnpm resolved past its target (`movePackage`, apps/runner/src/pins.ts),
+ * from its start: the package, each release pnpm resolved, and the target the step asked for.
+ */
+const RESOLVED_PAST = new RegExp(
+  `^pnpm resolved \\S+ to (${RELEASE}(?:, ${RELEASE})*), past the ${RELEASE} asked for: a routine update `,
+);
+
+/**
+ * The releases pnpm resolved past a routine update's target, from the step's own line of that refusal, for the
+ * move's issue; of any other reason, none. The step wrote them from the lockfile, and each is a version.
+ */
+export const resolvedPast = (reason: string): string | undefined => RESOLVED_PAST.exec(reason)?.[1];
 
 /** What a seal of the moves made binds besides its bytes. */
 const bound = (repository: string, run: string) => Buffer.from(`scan pins ${MADE_VERSION}\n${repository}\n${run}`);

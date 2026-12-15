@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levelWait } from '../../../../apps/factory/src/github/deploy-queue.ts';
-import { issueOf, PASS_MS, READ_THE_SCAN, REVERTED, strayed } from '../../../../apps/factory/src/github/pins.ts';
+import { strayed } from '../../../../apps/factory/src/github/pin-edit.ts';
+import { issueOf, PASS_MS, READ_THE_SCAN, REVERTED } from '../../../../apps/factory/src/github/pins.ts';
 import { type Judged, movesFile, waiting } from '../../../../apps/factory/src/vulnerabilities/moves.ts';
 import { day, FakeRepo, FILES, factoryMoves } from '../../../../apps/factory/test/github/pins-harness.ts';
 import { rulesets } from '../../../../scripts/github-settings.ts';
@@ -163,7 +164,7 @@ describe('the scan’s document, as the harness reads it', () => {
         ),
       ),
     );
-  it('names a pin held for its content’s day under the key 28 and 2 read, with why', () => {
+  it('names a pin held for its wait under the key 28 and 2 read, with why', () => {
     const held = file('content');
     expect(held[WAITING_KEY]).toEqual([expect.objectContaining({ name: 'postgres', why: WAITS_FOR_CONTENT })]);
     expect(shownAs(held, 'postgres')).toBe('waiting');

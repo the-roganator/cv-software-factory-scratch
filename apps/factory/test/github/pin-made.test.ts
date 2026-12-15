@@ -15,13 +15,16 @@ import { LiveActions } from '../../src/github/actions.ts';
 import { WatchedHeads } from '../../src/github/branches.ts';
 import { IssueGuard, openedBy } from '../../src/github/issues.ts';
 import {
+  daysFor,
   groupKey,
   groupOf,
   type MadeGroup,
   MISE_FILES,
   madeByStep,
   stepOf,
+  strays,
   toolAt,
+  waitStep,
   writtenBy,
 } from '../../src/github/made.ts';
 import { pinBranchFor } from '../../src/github/pin-guard.ts';
@@ -38,7 +41,7 @@ import {
 import { RefusalRecorder } from '../../src/github/refusals.ts';
 import type { Moves, ReadMove } from '../../src/github/scanning.ts';
 import { client, quiet, type Sent } from './fake.ts';
-import { day, digest, FakeRepo, FILES, move, NONE, day as today, writes } from './pins-harness.ts';
+import { day, digest, FakeRepo, FILES, move, NONE, day as today, trivyCritical, writes } from './pins-harness.ts';
 
 const LOCK = [
   "lockfileVersion: '9.0'",
@@ -211,8 +214,8 @@ describe('the moves the scan made with the pin step', () => {
     expect(groupKey({ files: ['mise.lock', 'mise.toml'], major: false })).toBe(groupKey(groupOf(tools)));
     expect(toolAt(MISE_LOCK, 2)).toBe('k3d');
     expect(toolAt('[settings]\nx = 1\n', 2)).toBeUndefined();
-    expect(stepOf(a, undefined)).toEqual({ ecosystem: 'npm', name: 'example-a', from: '1.0.0', to: '1.0.1' });
-    expect(stepOf(tools, MISE_LOCK)).toEqual({ ecosystem: 'tool', name: 'k3d', from: '5.8.3', to: '5.9.0' });
+    expect(stepOf(a, undefined)).toEqual({ ecosystem: 'npm', name: 'example-a', from: '1.0.0', to: '1.0.1', days: 7 });
+    expect(stepOf(tools, MISE_LOCK)).toEqual({ ecosystem: 'tool', name: 'k3d', from: '5.8.3', to: '5.9.0', days: 7 });
     // A package at two versions is one move to two.
     const twice = npm(5, 'semver', '5.7.1, 7.5.1', '5.7.2, 7.5.2', 9);
     expect(stepOf(twice, undefined)).toEqual({
@@ -220,7 +223,46 @@ describe('the moves the scan made with the pin step', () => {
       name: 'semver',
       from: '5.7.1,7.5.1',
       to: '5.7.2,7.5.2',
+      days: 7,
     });
+  });
+
+  it('gives a step the days of its move’s worst finding, and fourteen across a major that clears no Critical', () => {
+    const pin = { file: 'pnpm-lock.yaml', line: 5 };
+    const rated = (severity: string) => ({ ...trivyCritical(pin), severity }) as ReadMove['findings'][number];
+    const a = npm(1, 'example-a', '1.0.0', '1.0.1', 5);
+    const days = (findings: ReadMove['findings'], major = false) => waitStep({ findings, major }).days;
+    expect(days([rated('MEDIUM'), rated('CRITICAL'), rated('HIGH')])).toBe(1);
+    expect(days([rated('LOW'), rated('HIGH')])).toBe(3);
+    expect(days([rated('MEDIUM'), rated('UNKNOWN')])).toBe(7);
+    // A routine update clears nothing.
+    expect(days([])).toBe(7);
+    expect(days([rated('HIGH')], true)).toBe(14);
+    expect(days([], true)).toBe(14);
+    expect(days([rated('CRITICAL')], true)).toBe(1);
+    // The step carries them, for a package and for a tool alike.
+    expect(stepOf({ ...a, findings: [rated('CRITICAL')] }, undefined)).toMatchObject({ name: 'example-a', days: 1 });
+    expect(stepOf({ ...k3d(3, 'k3d-tools'), findings: [rated('HIGH')] }, MISE_LOCK)).toMatchObject({
+      ecosystem: 'tool',
+      days: 3,
+    });
+  });
+
+  it('finds a line’s move among the scan’s by what moveOf reads, and none where the scan lists none', () => {
+    const pin = { file: 'pnpm-lock.yaml', line: 5 };
+    const critical = { ...npm(1, 'example-a', '1.0.0', '1.0.1', 5), findings: [trivyCritical(pin)] };
+    const routine = npm(2, 'example-b', '2.0.0', '2.0.3', 8);
+    const moves = [critical, routine];
+    expect(daysFor({ ecosystem: 'npm', name: 'example-a', to: '1.0.1' }, moves)).toBe(1);
+    expect(daysFor({ ecosystem: 'npm', name: 'example-b', to: '2.0.3' }, moves)).toBe(7);
+    // Another target, another ecosystem, or a package the scan does not list: none, and the step holds seven days.
+    expect(daysFor({ ecosystem: 'npm', name: 'example-a', to: '1.0.2' }, moves)).toBeUndefined();
+    expect(daysFor({ ecosystem: 'docker', name: 'example-a', to: '1.0.1' }, moves)).toBeUndefined();
+    expect(daysFor({ ecosystem: 'npm', name: 'example-c', to: '1.0.1' }, moves)).toBeUndefined();
+    // Two of the scan's that read as the one move: the longer wait.
+    expect(
+      daysFor({ ecosystem: 'npm', name: 'example-a', to: '1.0.1' }, [critical, { ...critical, findings: [] }]),
+    ).toBe(7);
   });
 
   it('opens one pull request for the day’s lockfile moves and one for k3d’s two, each as the scan made it', async () => {
@@ -295,12 +337,12 @@ describe('the moves the scan made with the pin step', () => {
     // The gate carries, of the day's lockfile moves, the one whose line each pull request rewrites, and makes it alone.
     const day = [fix, behind];
     const fixed = await gate(repo, LOCK_BRANCH, day, () => new Map([['pnpm-lock.yaml', FIXED]]));
-    expect(fixed.asked).toEqual([[{ ecosystem: 'npm', name: 'example-a', from: '1.0.0', to: '1.0.1' }]]);
+    expect(fixed.asked).toEqual([[{ ecosystem: 'npm', name: 'example-a', from: '1.0.0', to: '1.0.1', days: 7 }]]);
     expect(fixed.result).toMatchObject({ rule: 'move' });
     const updated = await gate(repo, ROUTINE_BRANCH, day, () => new Map([['pnpm-lock.yaml', UPDATED]]));
     // The routine update is asked of the step as one, which holds it to exactly its target (apps/runner/src/pins.ts).
     expect(updated.asked).toEqual([
-      [{ ecosystem: 'npm', name: 'example-b', from: '2.0.0', to: '2.0.3', routine: true }],
+      [{ ecosystem: 'npm', name: 'example-b', from: '2.0.0', to: '2.0.3', routine: true, days: 7 }],
     ]);
     expect(stepOf(behind, undefined)).toEqual(updated.asked[0]?.[0]);
     expect(updated.result).toMatchObject({ rule: 'move' });
@@ -331,8 +373,8 @@ describe('the moves the scan made with the pin step', () => {
     const lock = await gate(repo, LOCK_BRANCH, scan(), () => new Map([['pnpm-lock.yaml', MOVED]]));
     expect(lock.asked).toEqual([
       [
-        { ecosystem: 'npm', name: 'example-a', from: '1.0.0', to: '1.0.1' },
-        { ecosystem: 'npm', name: 'example-b', from: '2.0.0', to: '2.0.3' },
+        { ecosystem: 'npm', name: 'example-a', from: '1.0.0', to: '1.0.1', days: 7 },
+        { ecosystem: 'npm', name: 'example-b', from: '2.0.0', to: '2.0.3', days: 7 },
       ],
     ]);
     expect(lock.result).toMatchObject({ rule: 'move' });
@@ -341,8 +383,8 @@ describe('the moves the scan made with the pin step', () => {
     const tools = await gate(repo, MISE_BRANCH, scan(), () => new Map([['mise.lock', MISE_MOVED]]));
     expect(tools.asked).toEqual([
       [
-        { ecosystem: 'tool', name: 'k3d', from: '5.8.3', to: '5.9.0' },
-        { ecosystem: 'tool', name: 'k3d', from: '5.8.3', to: '5.9.0' },
+        { ecosystem: 'tool', name: 'k3d', from: '5.8.3', to: '5.9.0', days: 7 },
+        { ecosystem: 'tool', name: 'k3d', from: '5.8.3', to: '5.9.0', days: 7 },
       ],
     ]);
     expect(tools.result).toMatchObject({ rule: 'move' });
@@ -382,6 +424,90 @@ describe('the moves the scan made with the pin step', () => {
       level: 40,
       move: 2,
       reason: expect.stringContaining('TRUST_DOWNGRADE'),
+    });
+  });
+
+  describe('a move the step refused as young', () => {
+    // pnpm's own words for a release inside the days the step holds it to, as the step keeps them in one line.
+    const YOUNG =
+      'pnpm refused example-b@2.0.3: 1 version does not meet the minimumReleaseAge constraint: example-b@2.0.3 was published at 2026-11-08T20:04:53.306Z, within the minimumReleaseAge cutoff (2026-11-04T05:00:00.000Z)';
+    const A_ALONE = {
+      moves: [1],
+      changed: [{ path: 'pnpm-lock.yaml', text: LOCK.replace('example-a@1.0.0', 'example-a@1.0.1') }],
+      steps: [{ move: 1, ecosystem: 'npm' as const, name: 'example-a', before: ['1.0.0'], after: ['1.0.1'] }],
+    };
+
+    it('opens no issue for it, makes the rest of its group, and says once that it waits', async () => {
+      const repo = new FakeRepo(files());
+      const scanned = repo.main;
+      const group = lockGroup({ ...A_ALONE, refused: [{ move: 2, reason: YOUNG }] });
+      const w = harness(repo, () => made(scanned, scan().slice(0, 2), [group]));
+      await w.pass();
+      await w.pass();
+      expect(openPins(repo).map((p) => p.title)).toEqual(['chore(pin): move example-a in pnpm-lock.yaml']);
+      expect(repo.issues).toEqual([]);
+      expect(w.lines.filter((line) => String(line.msg).includes('has waited its days'))).toHaveLength(1);
+      // The step's own words are the worker's log's, as any refusal's.
+      expect(w.lines.find((line) => line.reason)).toMatchObject({ level: 40, move: 2, reason: YOUNG });
+    });
+
+    it('leaves its pull request open through the week the waits grow: neither closed, nor opened again', async () => {
+      const repo = new FakeRepo(files());
+      const scanned = repo.main;
+      // A routine update the scan listed at four days old, when that was its wait, and made.
+      const update: ReadMove = { ...npm(1, 'example-b', '2.0.0', '2.0.3', 8), clears: NONE, deadline: undefined };
+      const wrote = {
+        routine: true,
+        moves: [1],
+        changed: [{ path: 'pnpm-lock.yaml', text: LOCK.replace('example-b@2.0.0', 'example-b@2.0.3') }],
+        steps: [{ move: 1, ecosystem: 'npm' as const, name: 'example-b', before: ['2.0.0'], after: ['2.0.3'] }],
+      };
+      const refused = { routine: true, moves: [], refused: [{ move: 1, reason: YOUNG }], changed: [], steps: [] };
+      const days = [lockGroup(wrote), lockGroup(refused), lockGroup(refused), lockGroup(wrote)];
+      let at = 0;
+      const w = harness(repo, () => {
+        const read = today(scanned, [update], 42_000_000_101 + at);
+        const group = days[at] as MadeGroup;
+        return {
+          ...read,
+          made: { version: 1, repository: read.repository, run: String(read.run.id), commit: scanned, groups: [group] },
+        };
+      });
+      await w.pass();
+      const [pull] = openPins(repo);
+      expect(pull?.title).toBe('chore(pin): move example-b in pnpm-lock.yaml');
+      const head = repo.refs.get(pull?.head ?? '');
+      // The scan still lists it (a move once listed stands), and its step now holds it to seven days: two days so.
+      for (at = 1; at <= 2; at++) {
+        await w.pass();
+        expect(openPins(repo).map((p) => p.number)).toEqual([pull?.number]);
+        expect(repo.refs.get(pull?.head ?? '')).toBe(head);
+        expect(repo.issues).toEqual([]);
+      }
+      // Seven days old: made again, on the pull request that stood.
+      at = 3;
+      await w.pass();
+      expect(repo.pulls.filter((p) => p.head.startsWith('factory/pin/')).map((p) => [p.number, p.state])).toEqual([
+        [pull?.number, 'open'],
+      ]);
+      expect(repo.issues).toEqual([]);
+    });
+
+    it('closes an issue that stood for the move, saying that it waits and asks nothing', async () => {
+      const repo = new FakeRepo(files());
+      const scanned = repo.main;
+      let reason = 'ERR_PNPM_TRUST_DOWNGRADE example-b@2.0.3 has weaker provenance';
+      const w = harness(repo, () =>
+        made(scanned, scan().slice(0, 2), [lockGroup({ ...A_ALONE, refused: [{ move: 2, reason }] })]),
+      );
+      await w.pass();
+      expect(repo.issues.map((i) => i.state)).toEqual(['open']);
+      reason = YOUNG;
+      await w.pass();
+      expect(repo.issues.map((i) => i.state)).toEqual(['closed']);
+      expect(repo.issues[0]?.comments.at(-1)).toMatch(
+        /lists this move, and its pin step holds it until what it resolves has waited its days\. Nothing is asked of anyone/,
+      );
     });
   });
 
@@ -811,6 +937,7 @@ describe('the moves the scan made with the pin step', () => {
         name: PLAYWRIGHT,
         from: 'v1.65.0-noble',
         to: `v1.65.1-noble@${digest('playwright/new')}`,
+        days: 7,
       });
       // An image that brings nothing is a pin's edit, as it was.
       expect(madeByStep({ ...image(3), name: 'postgres' })).toBe(false);
@@ -861,6 +988,118 @@ describe('the moves the scan made with the pin step', () => {
         'chore(pin): move mcr.microsoft.com/playwright to v1.65.1-noble',
       ]);
     });
+  });
+});
+
+describe('the files a group’s moves write', () => {
+  const sha = (of: string) => `sha256:${of.repeat(64)}`;
+  const from = (image: string, tag: string, of: string) => `FROM ${image}:${tag}@${sha(of)} AS base\nRUN true\n`;
+  const lockfile = {
+    lockfile: true,
+    name: 'a package in `pnpm-lock.yaml`',
+    to: '',
+    pins: [{ file: 'pnpm-lock.yaml', line: 0 }],
+  };
+  const image = (name: string, file: string) => ({
+    lockfile: false,
+    name,
+    to: `image 2.0.0@${sha('b')}`,
+    pins: [{ file, line: 1 }],
+  });
+  const node = image('node', 'apps/console/Dockerfile');
+  const wrote = (path: string, before: string, after: string) => ({ path, before, after });
+  const moved = (path: string, name: string) => wrote(path, from(name, '1.0.0', 'a'), from(name, '2.0.0', 'b'));
+
+  it('lets a lockfile’s moves write the lockfile and the manifests, and nothing else', () => {
+    const own = [wrote('pnpm-lock.yaml', LOCK, MOVED), wrote('apps/console/package.json', '{}', '{ }')];
+    expect(strays([lockfile], own)).toBeUndefined();
+    expect(strays([lockfile], [...own, wrote('mise.lock', MISE_LOCK, MISE_MOVED)])).toBe(
+      'mise.lock is not a file these moves write',
+    );
+    expect(strays([lockfile], [...own, moved('apps/console/Dockerfile', 'node')])).toBe(
+      'apps/console/Dockerfile is not a file these moves write',
+    );
+  });
+
+  it('lets Node’s move write mise’s files and every FROM of an image that runs Node, whichever pin the scan named', () => {
+    // The scan names an image once, at one of its pins: the step moves Node at each Dockerfile that runs it.
+    const own = [
+      wrote('mise.toml', 'node = "1.0.0"', 'node = "2.0.0"'),
+      wrote('mise.lock', MISE_LOCK, MISE_MOVED),
+      moved('apps/console/Dockerfile', 'node'),
+      moved('apps/factory/Dockerfile', 'node'),
+      moved('apps/runner/Dockerfile', 'gcr.io/distroless/nodejs24-debian13'),
+    ];
+    expect(strays([node], own)).toBeUndefined();
+    expect(strays([node], [...own, moved('deploy/images/syft/Dockerfile', 'ghcr.io/anchore/syft')])).toBe(
+      'deploy/images/syft/Dockerfile is not a file these moves write',
+    );
+    expect(strays([node], [...own, wrote('pnpm-lock.yaml', LOCK, MOVED)])).toBe(
+      'pnpm-lock.yaml is not a file these moves write',
+    );
+  });
+
+  it('holds a Dockerfile to its FROMs: no other line, and none added or removed', () => {
+    const before = from('node', '1.0.0', 'a');
+    expect(strays([node], [wrote('apps/console/Dockerfile', before, before.replace('RUN true', 'RUN false'))])).toBe(
+      'apps/console/Dockerfile is not a file these moves write',
+    );
+    expect(strays([node], [wrote('apps/console/Dockerfile', before, `${from('node', '2.0.0', 'b')}RUN more\n`)])).toBe(
+      'apps/console/Dockerfile is not a file these moves write',
+    );
+  });
+
+  it('lets an image that runs Node bring its Node, and one with a library its lockfile, and each its own FROMs alone', () => {
+    const runtime = image('gcr.io/distroless/nodejs24-debian13', 'apps/console/Dockerfile');
+    expect(
+      strays(
+        [runtime],
+        [
+          moved('apps/console/Dockerfile', runtime.name),
+          moved('apps/factory/Dockerfile', 'node'),
+          wrote('mise.lock', MISE_LOCK, MISE_MOVED),
+        ],
+      ),
+    ).toBeUndefined();
+    const playwright = image('mcr.microsoft.com/playwright', 'apps/factory/Dockerfile.browser');
+    const own = [
+      moved('apps/factory/Dockerfile.browser', playwright.name),
+      wrote('pnpm-lock.yaml', LOCK, MOVED),
+      wrote('package.json', '{}', '{ }'),
+    ];
+    expect(strays([playwright], own)).toBeUndefined();
+    expect(strays([playwright], [...own, moved('apps/factory/Dockerfile', 'node')])).toBe(
+      'apps/factory/Dockerfile is not a file these moves write',
+    );
+    expect(strays([playwright], [...own, wrote('mise.toml', 'node = "1.0.0"', 'node = "2.0.0"')])).toBe(
+      'mise.toml is not a file these moves write',
+    );
+  });
+
+  it('lets a tool mise pins write mise.lock alone', () => {
+    const tool = k3d(3, 'k3d-tools');
+    expect(strays([tool], [wrote('mise.lock', MISE_LOCK, MISE_MOVED)])).toBeUndefined();
+    expect(strays([tool], [wrote('mise.toml', 'k3d = "5"', 'k3d = "6"')])).toBe(
+      'mise.toml is not a file these moves write',
+    );
+  });
+
+  it('leaves a group whose files stray unwritten, and says so once', async () => {
+    const dockerfile = 'apps/example/Dockerfile';
+    const repo = new FakeRepo({ ...files(), [dockerfile]: from('node', '1.0.0', 'a') });
+    const stray = lockGroup({
+      changed: [
+        { path: dockerfile, text: from('node', '2.0.0', 'b') },
+        { path: 'pnpm-lock.yaml', text: MOVED },
+      ],
+    });
+    const h = harness(repo, () => made(repo.main, scan().slice(0, 2), [stray]));
+    await h.pass();
+    await h.pass();
+    expect(writes(h.sent)).toEqual([]);
+    expect(h.lines.filter((line) => String(line.msg).includes('wrote a file these moves do not write'))).toMatchObject([
+      { stray: `${dockerfile} is not a file these moves write` },
+    ]);
   });
 });
 
