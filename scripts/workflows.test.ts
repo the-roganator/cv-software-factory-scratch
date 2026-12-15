@@ -550,11 +550,12 @@ describe('Dependabot', () => {
   };
   const of = (ecosystem: string) => config.updates.filter((update) => update['package-ecosystem'] === ecosystem);
   /** The folders whose images Dependabot proposes: the dev container's base, and flagd, which the scan leaves. */
-  const DOCKER = ['/.devcontainer', '/deploy/base/flagd'];
+  // And, on the scratch copies alone, Postgres's, for the patching tests (test 22).
+  const DOCKER = ['/.devcontainer', '/deploy/base/flagd', '/deploy/base/postgres'];
 
   it('keeps Dependabot to what the scan does not list', () => {
     expect(config.updates.map((update) => update['package-ecosystem']).sort()).toEqual(
-      ['devcontainers', 'docker', 'docker', 'github-actions', 'npm'].sort(),
+      ['devcontainers', 'docker', 'docker', 'docker', 'github-actions', 'npm'].sort(),
     );
     expect(config['multi-ecosystem-groups']).toBeUndefined();
     // Of the packages, those the scan leaves alone that anything proposes: named one by one, never a pattern.
