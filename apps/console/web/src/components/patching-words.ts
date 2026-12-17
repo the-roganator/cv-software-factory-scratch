@@ -111,7 +111,8 @@ export function routeWords(row: PatchingRow, who: Who): string {
       return `${Your(who)} approval`;
     return 'The worker';
   }
-  if (source.kind === 'waiting') return source.why === 'content' ? 'The worker' : 'None yet';
+  // A wait names no lane, so nobody is named for it: the move's own row says who, once the scan lists it.
+  if (source.kind === 'waiting') return source.why === 'content' ? 'After its wait' : 'None yet';
   switch (source.lane) {
     case 'line':
       return 'The line';
@@ -146,7 +147,7 @@ export function stateWords(row: PatchingRow, who: Who): [word: string, tone: str
     case 'lane':
       return [routeWords(row, who), 'signal', 'ring'];
     case 'day':
-      return ['Waits its day', 'faint', 'ring'];
+      return ['Inside its wait', 'faint', 'ring'];
     case 'none':
       return ['Nothing to move to', 'faint', 'dash'];
     case 'merged':
@@ -229,6 +230,7 @@ const REFUSAL: Record<NonNullable<Pull['refusal']>, string> = {
   override: 'a copy of it stays below the target, as what depends on it admits nothing newer',
   resolved: 'pnpm resolved a newer release than the scan listed, which has not waited a routine update’s days',
   lock: 'mise could not lock the release',
+  unanswered: 'a registry did not answer when the scan’s pin step asked it',
   other: 'for a reason of its own',
 };
 
@@ -242,6 +244,7 @@ const REFUSAL_DOES: Record<NonNullable<Pull['refusal']>, string> = {
     'Wait for a release of what depends on it, which the worker then makes, or add an override in `pnpm-workspace.yaml`, with its reason.',
   resolved: 'Leave it: the worker makes the move on a later day’s scan, once the scan lists that release.',
   lock: 'Leave it for a later run, or move it by hand: the scan’s next run sees it.',
+  unanswered: 'Leave it: the worker makes the move on a later day’s scan, once the registry answers.',
   other: 'Leave it for a later run, or move it by hand: the scan’s next run sees it.',
 };
 
@@ -341,7 +344,7 @@ export function whyWords(row: PatchingRow, who: Who): string {
     case 'queue':
       return `${passed ? capital(passed) : pull ? opener(pull) : 'It opened'}, its checks passed, and the worker added it to the merge queue.${leaves}`;
     case 'day':
-      return `A fix exists, but the scan first saw its content less than a day ago, and an image or chart waits a day before it is a move, so a release pulled in its first hours never runs here. It is listed ${row.until !== undefined ? `from ${when(row.until)}` : 'tomorrow'}.`;
+      return `${routine ? 'A newer release exists' : 'A fix exists'}, but its release is inside its wait. A release waits before it is a move, least where what it clears is most urgent, so one pulled soon after it is published never runs here. It is listed ${row.until !== undefined ? `from ${when(row.until)}` : 'once it has waited'}.`;
     case 'none':
       return row.leaves
         ? `Nobody publishes a version without its ${plural(countOf(row.leaves), 'finding')} yet (${severitiesWords(row.leaves)}), so they are counted under No fix yet. The scan looks again each day; a fix starts its deadline.`

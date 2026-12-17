@@ -678,11 +678,20 @@ export const PATCH_ISSUES = [
 ] as const;
 export type PatchIssue = (typeof PATCH_ISSUES)[number];
 
-/** The kinds of refusal the scan's pin step gives a move (apps/factory/src/github/pins.ts's `RefusalKind`). */
-export const PIN_REFUSALS = ['young', 'provenance', 'script', 'override', 'resolved', 'lock', 'other'] as const;
+/** The kinds of refusal the scan's pin step gives a move (`REFUSAL_KINDS`, apps/factory/src/vulnerabilities/registry.ts, the step's own words for them). */
+export const PIN_REFUSALS = [
+  'young',
+  'provenance',
+  'script',
+  'override',
+  'resolved',
+  'lock',
+  'unanswered',
+  'other',
+] as const;
 export type PinRefusal = (typeof PIN_REFUSALS)[number];
 
-/** Why a fix that exists is no move today (`moves.json`'s `waiting`): its content's day, or no release better. */
+/** Why a fix that exists is no move today (`moves.json`'s `waiting`): its wait, or no release better. */
 export const WAITING_WHYS = ['content', 'no-better'] as const;
 export type WaitingWhy = (typeof WAITING_WHYS)[number];
 
