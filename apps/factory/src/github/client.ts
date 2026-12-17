@@ -30,7 +30,7 @@ export { GitHubError };
 
 export const API = 'https://api.github.com';
 const VERSION = '2022-11-28';
-const USER_AGENT = 'mrogan-software-factory';
+const USER_AGENT = 'the-roganator-scratch-factory';
 
 export interface GitHubOptions {
   /** The App's key and Client ID. Without them the client reads public repositories and writes nothing. */
