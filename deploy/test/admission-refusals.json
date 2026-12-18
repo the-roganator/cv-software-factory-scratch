@@ -11,20 +11,20 @@
     {
       "namespace": "factory",
       "case": "unsigned",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "at": "2026-11-10T23:59:12Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "signature": "none",
       "signedBy": []
     },
     {
       "namespace": "factory",
       "case": "other-identity",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "at": "2026-11-10T23:59:16Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "signature": "other",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/other-identity.yml@refs/heads/refusal/other-identity"
@@ -33,10 +33,10 @@
     {
       "namespace": "factory",
       "case": "misplaced",
-      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142",
+      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea2e77d4ea93d7b7aa6023373ef32897e09965aa9b46395e5320dde89a4727df",
       "at": "2026-11-10T23:59:17Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea2e77d4ea93d7b7aa6023373ef32897e09965aa9b46395e5320dde89a4727df",
       "signature": "pipeline",
       "signedBy": [
         "https://github.com/the-roganator/cv-worlds-worst-website-scratch/.github/workflows/build.yml@refs/heads/main"
@@ -45,20 +45,20 @@
     {
       "namespace": "runners",
       "case": "unsigned",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "at": "2026-11-10T23:59:19Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "signature": "none",
       "signedBy": []
     },
     {
       "namespace": "runners",
       "case": "other-identity",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "at": "2026-11-10T23:59:22Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "signature": "other",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/other-identity.yml@refs/heads/refusal/other-identity"
@@ -67,10 +67,10 @@
     {
       "namespace": "runners",
       "case": "misplaced",
-      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142",
+      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea2e77d4ea93d7b7aa6023373ef32897e09965aa9b46395e5320dde89a4727df",
       "at": "2026-11-10T23:59:23Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea2e77d4ea93d7b7aa6023373ef32897e09965aa9b46395e5320dde89a4727df",
       "signature": "pipeline",
       "signedBy": [
         "https://github.com/the-roganator/cv-worlds-worst-website-scratch/.github/workflows/build.yml@refs/heads/main"
@@ -79,20 +79,20 @@
     {
       "namespace": "red-team",
       "case": "unsigned",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "at": "2026-11-10T23:59:25Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "signature": "none",
       "signedBy": []
     },
     {
       "namespace": "red-team",
       "case": "other-identity",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "at": "2026-11-10T23:59:28Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "signature": "other",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/other-identity.yml@refs/heads/refusal/other-identity"
@@ -101,10 +101,10 @@
     {
       "namespace": "red-team",
       "case": "misplaced",
-      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142",
+      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea2e77d4ea93d7b7aa6023373ef32897e09965aa9b46395e5320dde89a4727df",
       "at": "2026-11-10T23:59:29Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:7ae8f3ef5a89017e77917ee68a4b62aae65c2e95d3d9f1f6b327a6d608927142",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-factory-images\" denied the request: Policy factory-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:ea2e77d4ea93d7b7aa6023373ef32897e09965aa9b46395e5320dde89a4727df",
       "signature": "pipeline",
       "signedBy": [
         "https://github.com/the-roganator/cv-worlds-worst-website-scratch/.github/workflows/build.yml@refs/heads/main"
@@ -113,20 +113,20 @@
     {
       "namespace": "website",
       "case": "unsigned",
-      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:9d3c63c55c4307cdcc2f38f96b7006be274c353302e9ee0a3d2d8bdb13a152c8",
+      "image": "ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:03cc25de0f4a70f9fd44daee96a89ed4785d6d48f23eac361a523eda6d93c17a",
       "at": "2026-11-10T23:59:31Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-website-images\" denied the request: Policy website-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:9d3c63c55c4307cdcc2f38f96b7006be274c353302e9ee0a3d2d8bdb13a152c8",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-website-images\" denied the request: Policy website-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-worlds-worst-website-scratch@sha256:03cc25de0f4a70f9fd44daee96a89ed4785d6d48f23eac361a523eda6d93c17a",
       "signature": "none",
       "signedBy": []
     },
     {
       "namespace": "website",
       "case": "other-identity",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:ba64363b2157a0acd8409c71ccb17d2d76288939a804e175cdc4fe858564568a",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:6e64c6820500e095ea26fd2f0001e3ba2071b98452776e33d8ece108e2682433",
       "at": "2026-11-10T23:59:35Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-website-images\" denied the request: Policy website-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:ba64363b2157a0acd8409c71ccb17d2d76288939a804e175cdc4fe858564568a",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-website-images\" denied the request: Policy website-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:6e64c6820500e095ea26fd2f0001e3ba2071b98452776e33d8ece108e2682433",
       "signature": "other",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/other-identity.yml@refs/heads/refusal/other-identity"
@@ -135,10 +135,10 @@
     {
       "namespace": "website",
       "case": "misplaced",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:a717cec3e06dd4a0df6c6e7b945c4208807560fa03008149e7b096e8a134a667",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:9586ac9a1605e547e73d9f694adb13efcc284bc294dbfff7ca203ff076d2b3aa",
       "at": "2026-11-10T23:59:36Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-website-images\" denied the request: Policy website-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:a717cec3e06dd4a0df6c6e7b945c4208807560fa03008149e7b096e8a134a667",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-website-images\" denied the request: Policy website-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:9586ac9a1605e547e73d9f694adb13efcc284bc294dbfff7ca203ff076d2b3aa",
       "signature": "pipeline",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/build.yml@refs/heads/main"
@@ -147,20 +147,20 @@
     {
       "namespace": "scoreboard",
       "case": "unsigned",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "at": "2026-11-10T23:59:38Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-scoreboard-images\" denied the request: Policy scoreboard-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:f8298adaffea60fac0d3238e3d6bf81dc918b78ab95a82f74b330ac4b3c6db9d",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-scoreboard-images\" denied the request: Policy scoreboard-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:4b14b407a6d2311c5e0f03d56ff4fc8c6e44a238713894deca83bdcc0ad69de2",
       "signature": "none",
       "signedBy": []
     },
     {
       "namespace": "scoreboard",
       "case": "other-identity",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "at": "2026-11-10T23:59:41Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-scoreboard-images\" denied the request: Policy scoreboard-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-scoreboard-images\" denied the request: Policy scoreboard-images failed: images must be signed by build.yml on main of the repository that builds them: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "signature": "other",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/other-identity.yml@refs/heads/refusal/other-identity"
@@ -169,10 +169,10 @@
     {
       "namespace": "scoreboard",
       "case": "misplaced",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:b05dba2a5e0ab0188a39e37f0cc23090d8af30430283f89b603407e52af2ab86",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:2195afd52b29b8f079263b6bd0dcc0a6e5b98898f363dd032d798f5203bdc0f6",
       "at": "2026-11-10T23:59:42Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-scoreboard-images\" denied the request: Policy scoreboard-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:b05dba2a5e0ab0188a39e37f0cc23090d8af30430283f89b603407e52af2ab86",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-scoreboard-images\" denied the request: Policy scoreboard-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory-browser@sha256:2195afd52b29b8f079263b6bd0dcc0a6e5b98898f363dd032d798f5203bdc0f6",
       "signature": "pipeline",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/build.yml@refs/heads/main"
@@ -189,10 +189,10 @@
     {
       "namespace": "flagd",
       "case": "other-identity",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "at": "2026-11-10T23:59:43Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-flagd-images\" denied the request: Policy flagd-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:abbfbe0ced09e4f8913dcecba14703bf80a1bdea16d208eaa090c5d863b807d6",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-flagd-images\" denied the request: Policy flagd-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:d2307f5e1f39ef0f1a62695c5434aadcc0bdbfab2e0b14b401e425b7efd418ee",
       "signature": "other",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/other-identity.yml@refs/heads/refusal/other-identity"
@@ -201,10 +201,10 @@
     {
       "namespace": "flagd",
       "case": "misplaced",
-      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:a717cec3e06dd4a0df6c6e7b945c4208807560fa03008149e7b096e8a134a667",
+      "image": "ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:9586ac9a1605e547e73d9f694adb13efcc284bc294dbfff7ca203ff076d2b3aa",
       "at": "2026-11-10T23:59:44Z",
       "outcome": "refused",
-      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-flagd-images\" denied the request: Policy flagd-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:a717cec3e06dd4a0df6c6e7b945c4208807560fa03008149e7b096e8a134a667",
+      "message": "admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-flagd-images\" denied the request: Policy flagd-images failed: images from this project's GHCR must be ones this namespace runs: ghcr.io/the-roganator/cv-software-factory-scratch/factory@sha256:9586ac9a1605e547e73d9f694adb13efcc284bc294dbfff7ca203ff076d2b3aa",
       "signature": "pipeline",
       "signedBy": [
         "https://github.com/the-roganator/cv-software-factory-scratch/.github/workflows/build.yml@refs/heads/main"
