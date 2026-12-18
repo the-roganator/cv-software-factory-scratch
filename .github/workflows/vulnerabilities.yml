@@ -536,6 +536,14 @@ jobs:
         with:
           name: state
           path: ${{ runner.temp }}/state
+      - name: Keep a host from answering the pin step, for the patching tests
+        if: ${{ vars.SCRATCH_UNANSWERED_HOST != '' }}
+        env:
+          HOST: ${{ vars.SCRATCH_UNANSWERED_HOST }}
+        run: |
+          case "$HOST" in '' | *[!a-z0-9.-]*) echo "::error::SCRATCH_UNANSWERED_HOST is a host's name, and nothing else."; exit 1 ;; esac
+          echo "127.0.0.1 $HOST" | sudo tee -a /etc/hosts >/dev/null
+          echo "$HOST is kept from answering the pin step, for the patching tests."
       - name: Make the moves
         working-directory: factory
         env:
@@ -545,6 +553,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SCAN_STATE_KEY: ${{ secrets.SCAN_STATE_KEY }}
         run: node scripts/pins.ts "$RUNNER_TEMP/moves/moves.json" "$RUNNER_TEMP/state/state.sealed" "$GITHUB_WORKSPACE/scanned" "$RUNNER_TEMP/pins.sealed"
+      - name: Let that host answer again
+        if: ${{ always() && vars.SCRATCH_UNANSWERED_HOST != '' }}
+        env:
+          HOST: ${{ vars.SCRATCH_UNANSWERED_HOST }}
+        run: sudo sed -i "/^127\.0\.0\.1 ${HOST//./\\.}\$/d" /etc/hosts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         timeout-minutes: 5
         with:
