@@ -194,7 +194,7 @@ describe('an image that is merely behind', () => {
   it('is no pin of an image’s where the image is ours, has no tag, or is k3s’s or mise’s', () => {
     const { kind } = made({}, [], []);
     const others = [
-      imageTarget(`ghcr.io/the-roganator/cv-software-factory/console@${digest('a')}`),
+      imageTarget(`ghcr.io/the-roganator/cv-software-factory-scratch/console@${digest('a')}`),
       imageTarget(`example/untagged@${digest('a')}`),
       imageTarget('rancher/k3s:v1.37.1-k3s1', { kind: 'k3s' }),
       imageTarget('ghcr.io/k3d-io/k3d-proxy:5.8.3', { kind: 'k3d' }),
