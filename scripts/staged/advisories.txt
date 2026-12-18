@@ -1,0 +1,4 @@
+# Staged for the patching tests (young.ts): no advisory here is real. A line is a package, the version the
+# lockfile pins, a rating, the version that fixes it and an id; the copy’s scan adds each to what Trivy read.
+caniuse-lite 1.0.30001832 CRITICAL 1.0.30001835 SCRATCH-37-MOVES
+electron-to-chromium 1.5.506 CRITICAL 1.5.512 SCRATCH-37-WAITS
