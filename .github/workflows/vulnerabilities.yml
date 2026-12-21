@@ -342,6 +342,68 @@ jobs:
         with:
           path: ${{ runner.temp }}/lookups/deadlines.json
           key: vulnerabilities-lookups-${{ steps.day.outputs.day }}
+      # The scratch copies alone, for the patching tests: with the repository variable SCRATCH_CONTENT_SEEN_DAYS_AGO set
+      # (a whole number of days), each digest or chart version the state has seen for less than that long is written as
+      # first seen that many days ago, and the state sealed again for this run; a pin of this run's moves.json that waits for
+      # that content is moved back the same in the state's day and in moves.json, before either is uploaded, so the
+      # day the worker acts on and its public view agree. A reset of a copy deletes its scan's state, so every image's digest and chart's version is first
+      # seen at the next scan and waits seven days; the scan after it reads this state and lists them, and the tests read
+      # both. A wait counted from a release's own day (a tool's, Node's, k3s's) is no sighting, and is left as it is. With the variable unset, as at every other time, the step does not run.
+      - name: Put the state’s sightings back for the patching tests
+        if: ${{ steps.scan.outputs.sarif == 'true' && vars.SCRATCH_CONTENT_SEEN_DAYS_AGO != '' }}
+        env:
+          SCAN_STATE_KEY: ${{ secrets.SCAN_STATE_KEY }}
+          DAYS: ${{ vars.SCRATCH_CONTENT_SEEN_DAYS_AGO }}
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/scan/state.sealed" "$RUNNER_TEMP/scan/moves.json" <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { resolve } from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          const state = resolve('factory/apps/factory/src/vulnerabilities/state.ts');
+          const { open, seal, readKey } = await import(pathToFileURL(state).href);
+          const wait = resolve('factory/apps/factory/src/vulnerabilities/kinds/wait.ts');
+          const { SLACK } = await import(pathToFileURL(wait).href);
+          const { waitDays } = await import(pathToFileURL(resolve('factory/policy/vulnerabilities.ts')).href);
+          const file = process.argv[2];
+          const days = Number(process.env.DAYS);
+          if (!Number.isInteger(days) || days < 1 || days > 30)
+            throw new Error('SCRATCH_CONTENT_SEEN_DAYS_AGO is a whole number of days, 1 to 30');
+          const key = readKey(process.env.SCAN_STATE_KEY ?? '');
+          const kept = open(readFileSync(file), key, process.env.GITHUB_REPOSITORY, process.env.GITHUB_RUN_ID);
+          const span = days * 86_400_000;
+          const back = (day) => new Date(Date.parse(day) - span).toISOString().replace(/\.\d+Z$/, 'Z');
+          let put = 0;
+          // Each day a sighting made a release due, moved back the same: a pin of moves.json that waits until it.
+          const moved = new Map();
+          // An image's digest or a chart's version, when the scan first saw it: a release is due its wait after that,
+          // less a daily scan's slack. A wait counted from a release's own day is no sighting, and is left as it is.
+          for (const each of kept.sighted) {
+            if (Date.now() - Date.parse(each.seen) >= span) continue;
+            const due = new Date(Date.parse(each.seen) - SLACK + waitDays * 86_400_000).toISOString();
+            moved.set(Date.parse(due), back(due));
+            each.seen = back(each.seen);
+            put += 1;
+          }
+          // A pin that waits until such a day, moved back the same: in the sealed day, which the worker acts on, and in
+          // moves.json, its public view.
+          const backed = (waiting) => {
+            let until = 0;
+            for (const each of waiting ?? []) {
+              const to = each.why === 'content' ? moved.get(Date.parse(each.until ?? '')) : undefined;
+              if (to === undefined) continue;
+              each.until = to;
+              until += 1;
+            }
+            return until;
+          };
+          backed(kept.day.waiting);
+          writeFileSync(file, seal(kept, key));
+          const movesFile = process.argv[3];
+          const moves = JSON.parse(readFileSync(movesFile, 'utf8'));
+          const until = backed(moves.waiting);
+          writeFileSync(movesFile, `${JSON.stringify(moves, null, 2)}\n`);
+          console.log(`Put ${put} sightings ${days} days back in the state, and ${until} waits in its day and moves.json, for the patching tests.`);
+          JS
       # The moves, as the log printed them: what the GitHub worker reads, from the default branch's last finished run.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         timeout-minutes: 5
