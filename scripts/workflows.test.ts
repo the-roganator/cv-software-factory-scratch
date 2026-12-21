@@ -580,6 +580,8 @@ describe('Dependabot', () => {
     expect(config.updates.map((update) => [update['package-ecosystem'], update.directory])).toEqual([
       ['github-actions', '/'],
       ['docker', '/.devcontainer'],
+      // The scratch copies alone: Postgres's image, by `directories`, for the patching tests (test 22).
+      ['docker', undefined],
       ['devcontainers', '/'],
     ]);
     expect(config['multi-ecosystem-groups']).toBeUndefined();
