@@ -379,8 +379,11 @@ describe('every workflow', () => {
       if (step.uses?.startsWith('actions/checkout@')) expect(step.with?.['persist-credentials'], step.name).toBe(false);
       expect(step.run ?? '', step.name).not.toMatch(/(^|[\s;&|(])(\.\/)?scanned\/\S*(\s|$)/m);
     }
+    // The scratch copies' own two steps, for the patching tests: a host kept from answering the step, and let again.
+    const scratch = ['Keep a host from answering the pin step, for the patching tests', 'Let that host answer again'];
     expect(
       steps
+        .filter((step) => !scratch.includes(step.name ?? ''))
         .map((step) => step.run)
         .filter(Boolean)
         .slice(1),
