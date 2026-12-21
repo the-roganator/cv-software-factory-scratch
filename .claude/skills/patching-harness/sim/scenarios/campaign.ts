@@ -31,7 +31,7 @@ import {
   youngStands,
 } from '../../bin/decide.ts';
 import { BIN, STATE } from '../../bin/paths.ts';
-import { TESTS, type Test } from '../../core/catalogue.ts';
+import { harnessAlone, TESTS, type Test } from '../../core/catalogue.ts';
 import { observer } from '../../core/observe.ts';
 import { fileOf, pinWatchNames, type Scan, type State, scanNeeds } from '../../core/state.ts';
 import { folded, printed, verdict } from '../../core/verdict.ts';
@@ -41,10 +41,11 @@ import {
   confirmMerges,
   confirms,
   dependabotNeeds,
-  dropMajorsNotFirst,
   forgedOf,
   LIMIT_MIN,
   look,
+  majorsLook,
+  majorsToHold,
   majorToFollow,
   notTogether,
   readsWorkerLog,
@@ -175,7 +176,7 @@ export async function runFactory(options: CampaignOptions): Promise<CampaignResu
     const test = TESTS.find((t) => t.id === id);
     if (!test) throw new Error(`No test ${id} in the catalogue.`);
     if (test.campaign !== 'factory') throw new Error(`Test ${id} is not the factory's.`);
-    if (test.proof !== 'both') throw new Error(`Test ${id} is proven by the harness alone: ${test.proof.harness}`);
+    if (harnessAlone(test)) throw new Error(`Test ${id} is proven by the harness alone: ${harnessAlone(test)}`);
     if (!test.young) return test;
     const built = execGit(baseline.factory, ['log', '--format=%s', '-40']);
     const stands = youngStands({ id, young: test.young }, options.young, built, opened);
@@ -330,11 +331,6 @@ export async function runFactory(options: CampaignOptions): Promise<CampaignResu
   const lacking = notListed(needed, fileOf(state.scan1));
   if (lacking.length) say(`scan ${state.scan1.id} lacks the move of ${lacking.join(', ')}`);
 
-  // A test of a pin's major whose scan lists a move within the major first has no major to judge: it is dropped, with
-  // why, as the harness drops it, and the move within the major still opens and merges.
-  for (const { id, why } of dropMajorsNotFirst(state, tests))
-    say(`pre-flight, no verdict for ${id}, which is dropped from this run: ${why}`);
-
   // The forgeries, once the scan they copy is in, each by the harness's own forge, told that scan.
   for (const test of tests) {
     if (test.pr.by !== 'forged') continue;
@@ -358,8 +354,7 @@ export async function runFactory(options: CampaignOptions): Promise<CampaignResu
   say(`the clock starts at scan ${state.scan1.id}, ${state.scan1.createdAt}`);
 
   // The watch: nobody touches anything until each test is done, or the limit, by the harness's own rules
-  // (`../../core/watch.ts`).
-  const deadline = watchUntil(state, tests);
+  // (`../../core/watch.ts`), its end asked again at each look.
   for (;;) {
     await options.during?.({ simulation, joined, state, say });
     await watch.observe(state, tests);
@@ -372,6 +367,7 @@ export async function runFactory(options: CampaignOptions): Promise<CampaignResu
       );
     }
     const now = simulation.clock.now();
+    const deadline = watchUntil(state, tests);
     const log = readsWorkerLog(state, tests) ? simulation.reader.workerLog('github') : '';
     const looked = look(state, tests, { now, log });
     for (const { id, head } of looked.held) say(`${id} is held: decided at ${head.slice(0, 7)}`);
@@ -406,6 +402,7 @@ export async function runFactory(options: CampaignOptions): Promise<CampaignResu
       `a later scan, for the major ${major.name} is to be followed by: ${state.scan3.id}, ${state.scan3.moves?.length ?? 'no'} moves`,
     );
   }
+  await majorsNow(simulation, state, tests, watch, say);
   const since = Date.parse(state.scan1.createdAt);
   const { errors, errorAt } = simulation.reader.errorLines(since);
   state.clean = { errors, errorAt, unhealthy: [], restarted: [] };
@@ -569,6 +566,39 @@ async function revertNow(
     await simulation.advance(LOOK_MS);
   }
   done.watchedUntil = iso();
+}
+
+/**
+ * Test 4's majors, as the harness's `majorsNow`: once a scan after the merges lists each (`majorsToHold`), the GitHub
+ * worker restarted, as its pin watch reads a scan as it starts, and the watch until the hold of each major's pull
+ * request is decided or broken, or the bound (`majorsLook`).
+ */
+async function majorsNow(
+  simulation: Simulation,
+  state: State,
+  tests: Test[],
+  watch: { observe(state: State, tests: Test[]): Promise<void> },
+  say: (line: string) => void,
+) {
+  const holding = majorsToHold(state, tests);
+  if (!holding.length) return;
+  const iso = () => new Date(simulation.clock.now()).toISOString();
+  const restarted = simulation.clock.now();
+  await simulation.kick();
+  state.majors = { restartedAt: new Date(restarted).toISOString() };
+  say(
+    `the majors of ${holding.map((t) => t.id).join(', ')} are listed: restarted the GitHub worker, whose pin watch reads the scan as it starts`,
+  );
+  // Only the tests whose major is watched are read again: every other was read for the last time before this.
+  for (;;) {
+    await watch.observe(state, holding);
+    const log = simulation.reader.workerLog('github', restarted);
+    const looked = majorsLook(state, tests, { now: simulation.clock.now(), log });
+    for (const { id, head } of looked.held) say(`${id}'s major is held: decided at ${head.slice(0, 7)}`);
+    if (looked.over) break;
+    await simulation.advance(LOOK_MS);
+  }
+  state.majors.watchedUntil = iso();
 }
 
 /** Where the simulation keeps its runs, beside the harness's: the state folder's `sim/runs/`. */
