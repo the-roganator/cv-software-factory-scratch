@@ -10,7 +10,7 @@ import { payloads, work } from './support.ts';
 
 const START = Date.parse('2026-10-03T09:00:00Z');
 const T = START + 60 * 60_000;
-const APP = 'the-roganator/cv-worlds-worst-website';
+const APP = 'the-roganator/cv-worlds-worst-website-scratch';
 const TITLE = 'Valid input is refused on /contact';
 const real = (number: string) =>
   work(number, START)
@@ -50,7 +50,7 @@ describe('Martin’s link to a Claude Code session', () => {
       const url = new URL(link ?? '');
       expect(`${url.origin}${url.pathname}`).toBe('https://claude.ai/code');
       expect(url.searchParams.get('repositories')).toBe(APP);
-      expect(url.searchParams.get('environment')).toBe('cv-worlds-worst-website');
+      expect(url.searchParams.get('environment')).toBe('cv-worlds-worst-website-scratch');
       // A space is `%20`, never `+`: the page it opens takes the prompt as written.
       expect(link).not.toContain('+');
     }

@@ -317,5 +317,5 @@ index 66823a37..58734d95 100644
 -  | { kind: 'unreadable'; why: string };
 +  { kind: 'free' } | { kind: 'held'; lock: Lock; live: boolean } | { kind: 'unreadable'; why: string };
  
- export const defaultLockPath = (): string => join(homedir(), '.config', 'software-factory', 'cluster.lock');
+ export const defaultLockPath = (): string => join(homedir(), '.config', 'software-factory-scratch', 'cluster.lock');
  
