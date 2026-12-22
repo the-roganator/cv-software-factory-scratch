@@ -25,14 +25,13 @@
 #                            one a summon brings afresh, which is left closed (the harness calls it before a run whose
 #                            test needs one)
 #   ./copies.sh worker 0|1   stop or start the scratch cluster's GitHub worker
-#   ./copies.sh line stop|start|new-work-off  the scratch line stopped or started, or new work set off, by the
-#                            factory copy's own `make` in work/factory, as Martin's commands (stop.sh calls it)
+#   ./copies.sh line stop|start|new-work-off|take-every  the scratch line stopped or started, new work set off, or
+#                            the line set to take every work item, by the factory copy's own `make` in work/factory,
+#                            as Martin's commands (stop.sh calls it)
 #   ./copies.sh summon-dependabot [factory|app]  have Dependabot look at a copy now, the app's by default (test 20,
 #                            and test 22 on the factory copy; the harness calls it)
-#   ./copies.sh move-on-main <file> <image> <tag> <tag@digest>  an image's move put on the app copy's main, as another
-#                            change would have made it (W3b; the harness calls it)
 #   ./copies.sh revert-move <merge> [factory|app]  a merged move's pins put back on a copy's main, as Martin
-#                            reverting its merge commit (test 27, the harness's; test 34, reopened.sh's, on the app's)
+#                            reverting its merge commit (test 27, the harness's)
 #   ./copies.sh pin-watch    the moves the scratch pin watch takes, from batch.env, written where the worker reads them
 #                            as it starts (the harness calls it, once the scan its run stands on is in)
 #   ./copies.sh down         delete the scratch cluster and its state
@@ -118,9 +117,10 @@ tidy() {
   fi
   # The refusal records, re-hashed over the renamed policies (rehash.ts).
   if [[ -f scripts/policy-hash.ts ]]; then mise exec -- node "$HERE/rehash.ts" .; fi
-  # The scan's recorded answer, whose marks hash the repository's name.
+  # The scan's recorded answer, whose marks hash the repository's name. `--update` last: it takes a value, and
+  # before the file it takes the file's name as one and runs every test.
   if [[ -f apps/factory/test/github/fixtures/scanning/answer.txt ]]; then
-    mise exec -- pnpm exec vitest run -u apps/factory/test/github/scanning.test.ts >/dev/null
+    mise exec -- pnpm exec vitest run apps/factory/test/github/scanning.test.ts --update >/dev/null
   fi
 }
 
@@ -422,20 +422,18 @@ in_copy() {
     -u FACTORY_REPOSITORY -u APP_REPOSITORY mise exec -- "$@")
 }
 
-# The scratch line stopped or started, or new work set off, as Martin's own commands: the copy's `make stop-the-line`,
-# `make start-the-line` and `make new-work OFF=1`, which append the events as `factory line` does, with his operator
-# role, whatever the store holds (a line never started has nothing to stop, and the command says so).
+# The scratch line stopped or started, new work set off, or the line set to take every work item, as Martin's own
+# commands: the copy's `make stop-the-line`, `make start-the-line`, `make new-work OFF=1` and
+# `make take-the-line EVERY=1`, which append the events as `factory line` does, with his operator role, whatever the
+# store holds (a line never started has nothing to stop, and the command says so).
 line_make() {
   [[ -f "$WORK/factory/Makefile" ]] || die "build first"
   case "${1:-}" in
     stop) in_copy make stop-the-line REASON='a patching test' ;;
     start) in_copy make start-the-line REASON='a patching test' ;;
     new-work-off) in_copy make new-work OFF=1 ;;
-    take)
-      [[ ${2:-} =~ ^[0-9]+$ ]] || die "line take wants a work item's number, not ${2:-nothing}"
-      in_copy make take-the-line "ONLY=$2"
-      ;;
-    *) die "line takes stop, start, new-work-off or take <work item>, not ${1:-nothing}" ;;
+    take-every) in_copy make take-the-line EVERY=1 ;;
+    *) die "line takes stop, start, new-work-off or take-every, not ${1:-nothing}" ;;
   esac
 }
 
@@ -487,6 +485,30 @@ back_to_baseline() { # <copy> <its clone> <the baseline's commit> <main's commit
   return "$pushed"
 }
 
+# build.yml dispatched on a copy's main, which must be at <commit>: prints the run this dispatch started, told by its
+# event, its time and its commit, not merely the newest. Five minutes at most for it to start.
+build_on() { # <copy> <commit>
+  local copy=$1 sha=$2 since run=
+  since=$(date -u +%FT%TZ)
+  gh_retry workflow run build.yml -R "$copy" --ref main >&2 || return 1
+  for _ in $(seq 1 30); do
+    run=$(gh_retry run list -R "$copy" -w build.yml -e workflow_dispatch -L 5 --json databaseId,createdAt,headSha \
+      --jq "[.[] | select(.createdAt >= \"$since\" and .headSha == \"$sha\")][0].databaseId // empty")
+    [[ -n $run ]] && break; sleep 10
+  done
+  [[ -n $run ]] && echo "$run"
+}
+digest() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
+deploy_pin() { mise exec -- node "$HERE/deploy-pin.ts" "$@"; }
+pin_factory() { # <the baseline as built>
+  git -C "$WORK/factory" checkout -q -f --detach "$1"
+  pin_overlays factory
+  (cd "$WORK/factory" && refusal_images) || die "the refusal record's images failed"
+  commit "$WORK/factory" "chore(scratch): pin the images this copy's build made from its baseline"
+}
+# shellcheck source=app-pin.sh
+source "$HERE/app-pin.sh"
+
 # Each copy's build, on its main, makes its own images, signed by its own build.yml; the overlays then name them.
 pin_images() {
   local f a
@@ -499,27 +521,17 @@ pin_images() {
   a=$(cat "$WORK/app.sha")
   worker 0
   # Both copies' builds at once: neither reads the other's.
-  local started=()
+  local started=() run
   for pair in "$FACTORY_COPY:$f" "$APP_COPY:$a"; do
     local copy=${pair%%:*} sha=${pair#*:}
     say "build.yml on $copy at $sha"
-    local since run=; since=$(date -u +%FT%TZ)
-    gh_retry workflow run build.yml -R "$copy" --ref main
-    # The run this dispatch started: by its event and its time, not merely the newest.
-    for _ in $(seq 1 30); do
-      run=$(gh_retry run list -R "$copy" -w build.yml -e workflow_dispatch -L 5 --json databaseId,createdAt,headSha \
-        --jq "[.[] | select(.createdAt >= \"$since\" and .headSha == \"$sha\")][0].databaseId // empty")
-      [[ -n $run ]] && break; sleep 10
-    done
-    [[ -n $run ]] || die "build.yml did not start in $copy"
+    run=$(build_on "$copy" "$sha") || die "build.yml did not start in $copy"
     started+=("$copy:$run")
   done
   for pair in "${started[@]}"; do
     run_ok "${pair#*:}" "${pair%%:*}" || die "build.yml failed in ${pair%%:*} (run ${pair#*:})"
   done
-  digest() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
-  # The last ones stay, for the refusal record's signed builds (refusal_images).
-  [[ -f "$STATE/images.env" ]] && cp "$STATE/images.env" "$STATE/images.prev.env"
+  keep_last_images "$f" "$a"
   {
     echo "# The images each copy's own build made from its baseline (pin-images, $(date -u +%FT%TZ))."
     for name in factory factory-browser factory-runner console; do
@@ -530,15 +542,8 @@ pin_images() {
   cat "$STATE/images.env"
   # The pins go in a commit on top of the one the images were built from, never in a baseline built again: the review
   # gate passes a deploy as an exact pin only when the new image's commit descends from the one the pin replaces.
-  local side
-  for side in factory app; do
-    local built=$f; [[ $side == app ]] && built=$a
-    git -C "$WORK/$side" checkout -q -f --detach "$built"
-    pin_overlays "$side"
-    if [[ $side == factory ]]; then (cd "$WORK/factory" && refusal_images) || die "the refusal record's images failed"; fi
-    commit "$WORK/$side" "chore(scratch): pin the images this copy's build made from its baseline"
-    git -C "$WORK/$side" rev-parse HEAD >"$WORK/$side.sha"
-  done
+  # The app's goes in as the App's deploy pull request, of a second build that descends from the first (app-pin.sh).
+  pin_sides "$f" "$a"
   push_baseline "$FACTORY_COPY" "$WORK/factory"
   push_baseline "$APP_COPY" "$WORK/app"
   worker 1
@@ -743,8 +748,8 @@ reset_one() { # <copy> <dir>
   # The scan's sealed state (the artifact `state`), so the next scan starts its clocks afresh: every image's digest
   # and chart's version it finds is then first seen that day, and waits its days. The copy's scan puts the sightings in
   # the state it writes this many days back (staged/factory/28-…, which reads the variable), so the scan after it
-  # lists them: a run reads both scans (test 28). Fourteen is the longest wait there is (`WAITS.major`,
-  # policy/vulnerabilities.ts), so a fix in any lane has waited.
+  # lists them: a run reads both scans (test 28). Fourteen days is twice the one wait (`waitDays`,
+  # policy/vulnerabilities.ts), so every fix has waited.
   gh_retry variable set SCRATCH_CONTENT_SEEN_DAYS_AGO -R "$copy" -b "${CONTENT_SEEN_DAYS_AGO:-14}" >/dev/null
   # A scan still running (the baseline's own push starts one) would upload its state after the delete below, and the
   # next scan would read it: each is cancelled, and the delete waits until none runs, five minutes at most.
@@ -843,17 +848,7 @@ commit_on_main() { # <copy> <dir> <subject> <edit command…>
   say "on $copy's main at $(git -C "$dir" rev-parse --short HEAD): $subject"
 }
 
-# W3b: an image's move put on the app copy's main before the line takes its ticket, as another change would have made
-# it: the pin's tag, and its digest if it has one, written to the scan's target in the file that pins it.
-move_on_main() { # <file> <image> <tag> <tag@digest>
-  local file=${1:?the file that pins it} image=${2:?the image} from=${3:?its tag} to=${4:?the target, tag@digest}
-  [[ $to =~ ^[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$ ]] || die "move-on-main: $to is not a tag and a digest"
-  # shellcheck disable=SC2016
-  IMAGE=$image FROM=$from TO=$to commit_on_main "$APP_COPY" "$WORK/app" "chore(scratch): move $image to ${to%%@*}" \
-    perl -pi -e 's{\Q$ENV{IMAGE}\E:\Q$ENV{FROM}\E(\@sha256:[0-9a-f]{64})?(?!\S)}{$ENV{IMAGE}:$ENV{TO}}' "$file"
-}
-
-# Tests 27 and 34: a merged move's pins put back on a copy's main, as Martin reverting its merge: `git revert` of
+# Test 27: a merged move's pins put back on a copy's main, as Martin reverting its merge: `git revert` of
 # the merge's one commit, signed, pushed with the ruleset off for the push alone. `[skip ci]` in the subject, so no
 # build and no deploy pin follow it, which would roll the factory, or the app, mid-test; the run dispatches the scan
 # that reads it.
@@ -1044,7 +1039,6 @@ case "${1:-}" in
       '') dependabot_reopen "$FACTORY_COPY"; dependabot_reopen "$APP_COPY" ;;
       *) die "reopen-dependabot takes factory or app, not $2" ;;
     esac ;;
-  move-on-main) shift; move_on_main "$@" ;;
   revert-move) revert_move "${2:-}" "${3:-factory}" ;;
   pin-watch) pin_watch ;;
   *) sed -n '2,44p' "$0"; exit 2 ;;
