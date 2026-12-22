@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "repository": "the-roganator/cv-worlds-worst-website",
+  "repository": "the-roganator/cv-worlds-worst-website-scratch",
   "run": "42000000001",
   "findings": [
     {
@@ -118,7 +118,7 @@
     },
     "moves": [
       {
-        "repository": "the-roganator/cv-worlds-worst-website",
+        "repository": "the-roganator/cv-worlds-worst-website-scratch",
         "name": "ghcr.io/example/base",
         "pins": [
           {
@@ -175,7 +175,7 @@
         ]
       },
       {
-        "repository": "the-roganator/cv-worlds-worst-website",
+        "repository": "the-roganator/cv-worlds-worst-website-scratch",
         "name": "a package in `pnpm-lock.yaml`",
         "pins": [
           {
