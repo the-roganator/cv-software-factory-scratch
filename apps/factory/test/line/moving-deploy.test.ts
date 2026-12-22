@@ -34,7 +34,7 @@ const unsigned = (minutes: number): Dated => ({
   type: 'build.unsigned',
   payload: {
     commit: HEAD,
-    image: 'the-roganator/cv-worlds-worst-website',
+    image: 'the-roganator/cv-worlds-worst-website-scratch',
     digest: `sha256:${'7'.repeat(64)}`,
     signature: 'unsigned',
     reason: 'no signature',
