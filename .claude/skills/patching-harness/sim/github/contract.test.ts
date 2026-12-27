@@ -11,7 +11,7 @@ import { LiveReads } from '../../../../../apps/factory/src/github/reads.ts';
 import { FACTORY, type World, world } from './fixture.ts';
 
 /** The real App's identity, as this checkout's worker knows it (`APP_LOGIN`, `APP_USER`). */
-const REAL_APP = { id: 5187559, slug: 'mrogan-software-factory', botId: 337_765_427 };
+const REAL_APP = { id: 5774780, slug: 'the-roganator-scratch-factory', botId: 357_103_795 };
 
 /** A logger that says nothing: the worker's logs are not what is tested. */
 const quiet = {
@@ -83,7 +83,7 @@ describe('the worker against the fake', () => {
       commit: { verification: { verified: boolean } };
     };
     expect([commit.author.login, commit.committer.login, commit.commit.verification.verified]).toEqual([
-      'mrogan-software-factory[bot]',
+      'the-roganator-scratch-factory[bot]',
       'web-flow',
       true,
     ]);

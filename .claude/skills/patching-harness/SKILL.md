@@ -13,11 +13,11 @@ The scan makes every move, in both repositories, and the App opens it; the gate 
 
 ## Never
 
-- **Never the real cluster.** Every command names the context `k3d-software-factory-scratch`, never `k3d-software-factory`. Run `make` for the scratch cluster only in the factory copy's clone, `work/factory` in the state folder, whose Makefile names it, as `bin/copies.sh` does (it refuses a clone that names the real one).
+- **Never the real cluster.** Every command names the context `k3d-software-factory-scratch`, never `k3d-software-factory-scratch`. Run `make` for the scratch cluster only in the factory copy's clone, `work/factory` in the state folder, whose Makefile names it, as `bin/copies.sh` does (it refuses a clone that names the real one).
 - **Never `make upgrade-cluster` in the copy.** The copy pins an older k3s and k3d on purpose, for test 14.
 - **Never write to the real repositories.** The scripts write only to a repository whose name ends `-scratch`; the real two are read, to build a baseline and to close what they closed.
 - **One session at a time.** A run resets the copies and restarts the scratch workers; two at once read each other's pull requests as their own. Before starting, `pgrep -fl 'confirm.sh|harness.ts|copies.sh'` prints nothing, and no `batch.env` or file in the state folder's `staged/` was written minutes ago.
-- **Look at the shared runners before a reset.** The copies queue on the organisation's free runners beside the real repositories. `gh run list -R the-roganator/cv-software-factory --status queued` prints nothing when none of the real ones waits; a reset or a batch starts a dozen runs, so when they wait, wait.
+- **Look at the shared runners before a reset.** The copies queue on the organisation's free runners beside the real repositories. `gh run list -R the-roganator/cv-software-factory-scratch --status queued` prints nothing when none of the real ones waits; a reset or a batch starts a dozen runs, so when they wait, wait.
 - **Never `kubectl delete job migrate`** on the scratch cluster: its Argo CD finalizer hangs the delete and every sync behind it.
 
 A pass's timings are part of its verdict: keep the Mac quiet while one runs.
