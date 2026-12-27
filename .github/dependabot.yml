@@ -34,6 +34,28 @@ updates:
       prefix: chore
       include: scope
 
+  # The scratch copies alone, for the patching tests (test 22): Postgres's image, which the scan lists and the App
+  # moves, so that Dependabot's pull request for it stands beside the App's move and the GitHub worker closes it once
+  # `main` has every version it moves. A group by the image's name, which Dependabot opens again after a close, kept to
+  # the image's major, as the App's move is. No cooldown: Dependabot proposes the tag's newest release, the App's target
+  # unless the tag is pushed again between the scan and the summon. Docker Hub dates a tag by its last push, and a
+  # cooldown of seven days held 18.7 back on 12, 18 and 22 December 2026, when 22 had no verdict.
+  - package-ecosystem: docker
+    directories:
+      - /deploy/base/postgres
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      images:
+        patterns: ["*"]
+        group-by: dependency-name
+
   # The dev container's features, which are no pin the scan reads.
   - package-ecosystem: devcontainers
     directory: /

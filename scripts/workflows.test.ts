@@ -580,13 +580,16 @@ describe('Dependabot', () => {
     expect(config.updates.map((update) => [update['package-ecosystem'], update.directory])).toEqual([
       ['github-actions', '/'],
       ['docker', '/.devcontainer'],
+      // The scratch copies alone: Postgres's image, by `directories`, for the patching tests (test 22).
+      ['docker', undefined],
       ['devcontainers', '/'],
     ]);
     expect(config['multi-ecosystem-groups']).toBeUndefined();
   });
 
   it('waits at least as long as any release does, a major no differently', () => {
-    for (const update of config.updates) {
+    // The scratch copies' Postgres image alone waits for nothing: Dependabot proposes the App's target (test 22).
+    for (const update of config.updates.filter((u) => !u.directories?.includes('/deploy/base/postgres'))) {
       expect(update.cooldown?.['default-days'], update['package-ecosystem']).toBeGreaterThanOrEqual(waitDays);
       expect(update.cooldown?.['semver-major-days'], update['package-ecosystem']).toBeUndefined();
     }
