@@ -16,7 +16,7 @@ resources:
 - ../../../base/line-reads-admission
 - ../../../base/patching-reads-pods
 images:
-- digest: sha256:767bbed4db8c2a504e56d789951be81d51987e471205a5b08318201f296f8034
+- digest: sha256:aa3f7507933928e184f8cc856b56ce9be360436fa186e93298693162a22e6be7
   name: factory
   newName: ghcr.io/the-roganator/cv-software-factory-scratch/factory
 - digest: sha256:ab21f0b0fad6e91bd2b709a05536276384f566297f19402625dd5d845ce50b71
