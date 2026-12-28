@@ -23,7 +23,7 @@ const HOUR = 3_600_000;
 export const START = Date.parse('2026-11-01T04:17:00Z');
 /** How many days the world changes for, a scan each. */
 export const DAYS = 26;
-const REPOSITORY = 'the-roganator/cv-software-factory';
+const REPOSITORY = 'the-roganator/cv-software-factory-scratch';
 
 /** A release: an image's push of a tag (its version) at a digest, a package's version, or a tool's. */
 export interface Release {

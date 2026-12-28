@@ -39,7 +39,7 @@ function doubles() {
       '.github/workflows/build.yml': "on:\n  push:\n    branches: [main]\n    paths: ['README.md', 'Dockerfile']\n",
       Dockerfile: `FROM node:24-alpine@sha256:${'b'.repeat(64)}\n`,
     });
-    const tokens = new GitHubDouble(wiring.clock, 'mrogan-software-factory[bot]');
+    const tokens = new GitHubDouble(wiring.clock, 'the-roganator-scratch-factory[bot]');
     double = tokens;
     tokens.on('POST', /\/pulls\/\d+\/reviews$/, ({ body }) => {
       reviews.push(body);
