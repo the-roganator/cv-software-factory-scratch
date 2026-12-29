@@ -397,7 +397,7 @@ describe('replay', () => {
 describe('a work item’s issue', () => {
   it('is named on its sheet', () => {
     expect(projectSheet(view, '1325')?.issue).toEqual({
-      repository: 'the-roganator/cv-worlds-worst-website',
+      repository: 'the-roganator/cv-worlds-worst-website-scratch',
       number: 1333,
     });
   });

@@ -1,20 +1,20 @@
 # Software Factory
 
-[![check, the merge queue's latest run](https://github.com/the-roganator/cv-software-factory/actions/workflows/check.yml/badge.svg?event=merge_group)](https://github.com/the-roganator/cv-software-factory/actions/workflows/check.yml?query=event%3Amerge_group)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/the-roganator/cv-software-factory/badge)](https://scorecard.dev/viewer/?uri=github.com/the-roganator/cv-software-factory)
+[![check, the merge queue's latest run](https://github.com/the-roganator/cv-software-factory-scratch/actions/workflows/check.yml/badge.svg?event=merge_group)](https://github.com/the-roganator/cv-software-factory-scratch/actions/workflows/check.yml?query=event%3Amerge_group)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/the-roganator/cv-software-factory-scratch/badge)](https://scorecard.dev/viewer/?uri=github.com/the-roganator/cv-software-factory-scratch)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16155/badge)](https://www.bestpractices.dev/projects/16155)
-[![release](https://img.shields.io/github/v/release/the-roganator/cv-software-factory)](https://github.com/the-roganator/cv-software-factory/releases)
+[![release](https://img.shields.io/github/v/release/the-roganator/cv-software-factory-scratch)](https://github.com/the-roganator/cv-software-factory-scratch/releases)
 
 AI agents and deterministic gates that look after a live web app. They notice problems, write fixes, prove the fixes are safe, ship them as canaries and check that they worked. No person writes the fixes; people own the rules.
 
 I'm Martin Rogan. This is my portfolio: a working system you can open and judge for yourself, rather than a description of what I can do. [Why it exists and what it has to prove](docs/INTENT.md).
 
 > [!NOTE]
-> **Under construction.** Milestones 1 to 7 of 11 are done ([the milestones](https://github.com/the-roganator/cv-software-factory/milestones)): the repository, the toolchain, CI, a local Kubernetes cluster with GitOps and telemetry, the app the factory looks after, the console, drawn from an append-only event store and live in the browser, the factory's senses and triage, the line that fixes, shipping safely, and admin mode, improvements behind feature flags, every guardrail proved, and patching. Agents in fenced sandboxes plan a fix, write a failing test and then the fix, and review it. The factory's GitHub App opens the pull request, and a required check decides whether it may merge without me, at the autonomy level I set. The fix ships as a signed image that admission control lets in, runs as a canary beside the version it replaces, promotes or rolls itself back, and is verified by the sense that first saw the defect, with the scoreboard counting it. Seeded defects have gone all the way with no human code, a bad change has been rolled back with nobody touching it, and a daily scan decides what every pin moves to, which the factory then moves. I run it from the console, signed in with a passkey. Next is the replay site: recordings of the real line that anyone can open and scrub through.
+> **Under construction.** Milestones 1 to 7 of 11 are done ([the milestones](https://github.com/the-roganator/cv-software-factory-scratch/milestones)): the repository, the toolchain, CI, a local Kubernetes cluster with GitOps and telemetry, the app the factory looks after, the console, drawn from an append-only event store and live in the browser, the factory's senses and triage, the line that fixes, shipping safely, and admin mode, improvements behind feature flags, every guardrail proved, and patching. Agents in fenced sandboxes plan a fix, write a failing test and then the fix, and review it. The factory's GitHub App opens the pull request, and a required check decides whether it may merge without me, at the autonomy level I set. The fix ships as a signed image that admission control lets in, runs as a canary beside the version it replaces, promotes or rolls itself back, and is verified by the sense that first saw the defect, with the scoreboard counting it. Seeded defects have gone all the way with no human code, a bad change has been rolled back with nobody touching it, and a daily scan decides what every pin moves to, which the factory then moves. I run it from the console, signed in with a passkey. Next is the replay site: recordings of the real line that anyone can open and scrub through.
 
 ## What it does
 
-The factory looks after [The World's Worst Website](https://github.com/the-roganator/cv-worlds-worst-website), a small shop that is broken on purpose: its first commit already holds more than twenty defects, and nothing public says where they are. Its line has eight stages:
+The factory looks after [The World's Worst Website](https://github.com/the-roganator/cv-worlds-worst-website-scratch), a small shop that is broken on purpose: its first commit already holds more than twenty defects, and nothing public says where they are. Its line has eight stages:
 
 **Sense → Triage → Plan → Build → Gates → Review → Release → Verify**
 
@@ -38,7 +38,7 @@ make guardrails  # take every guardrail's proof but the attacks, from a clean ma
 make down        # delete the cluster; nothing is left behind but the local certificate authority
 ```
 
-The console is at `https://console.localhost:8443`. The first `make up` makes a certificate authority for it that can sign for `localhost` names only, and macOS asks once whether to trust it; decline, and the console shows behind a browser warning, and secure cookies and passkeys, which the admin sign-in needs, won't work there. `make untrust-ca` removes it from the Keychain and deletes it.
+The console is at `https://console.localhost:9443`. The first `make up` makes a certificate authority for it that can sign for `localhost` names only, and macOS asks once whether to trust it; decline, and the console shows behind a browser warning, and secure cookies and passkeys, which the admin sign-in needs, won't work there. `make untrust-ca` removes it from the Keychain and deletes it.
 
 A store holds samples or the factory's own work, never both. `make real-store` empties it for real work: use it when you want to watch the factory find and triage defects in the app, rather than browse the samples.
 
