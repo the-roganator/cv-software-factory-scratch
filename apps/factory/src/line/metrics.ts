@@ -51,15 +51,7 @@ export const OPEN_STAGES = Object.keys(EVERY_STAGE) as OpenStage[];
  * - `errored`: something outside the agent failed (GitHub, the runners, the store), and the next pass tries again.
  */
 export type StepEnding =
-  | 'done'
-  | 'failed'
-  | 'max-turns'
-  | 'capped'
-  | 'stopped'
-  | 'held'
-  | 'stale'
-  | 'effects-failed'
-  | 'errored';
+  'done' | 'failed' | 'max-turns' | 'capped' | 'stopped' | 'held' | 'stale' | 'effects-failed' | 'errored';
 
 /** Every way a step ends: a record, so an ending added to `StepEnding` and left out here fails to type-check. */
 const EVERY_ENDING: Record<StepEnding, true> = {
