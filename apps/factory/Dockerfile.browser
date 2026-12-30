@@ -13,7 +13,7 @@ FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4f
 # The Playwright image's one pin, which the pull request checks and `make e2e` read from here. Its browsers and the
 # lockfile's Playwright package must be one release: the scan moves both in one pull request, and
 # scripts/image-pins.test.ts fails while they disagree.
-FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 AS browsers
+FROM mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe AS browsers
 
 # Playwright's browsers on mise.toml's Node, in place of the image's own, which its tag does not name and which moves to
 # another major when Playwright's does. The image's Node is its Debian package, and npm's global packages (npm itself
