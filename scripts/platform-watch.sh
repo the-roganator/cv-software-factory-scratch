@@ -11,7 +11,7 @@
 # kubectl command with its context.
 set -uo pipefail
 
-read -r -a kubectl <<<"${KUBECTL:-kubectl --context k3d-software-factory}"
+read -r -a kubectl <<<"${KUBECTL:-kubectl --context k3d-software-factory-scratch}"
 # Every request to the API ends within READ_TIMEOUT (default 10s), so an API that does not answer cannot hold the watch
 # past its ceiling. A read that fails or times out tells it nothing: no Application is taken for healthy, nor for broken.
 kubectl+=(--request-timeout="${READ_TIMEOUT:-10s}")

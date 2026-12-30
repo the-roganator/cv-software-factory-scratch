@@ -38,7 +38,7 @@ export interface Tools {
 
 export function configFromEnv(env: NodeJS.ProcessEnv): AdminConfig {
   const given = env.ADMIN_ORIGIN;
-  if (!given) throw new Error("Set ADMIN_ORIGIN to the console's origin, such as https://console.localhost:8443.");
+  if (!given) throw new Error("Set ADMIN_ORIGIN to the console's origin, such as https://console.localhost:9443.");
   let url: URL;
   try {
     url = new URL(given);

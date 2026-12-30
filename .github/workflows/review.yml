@@ -6,7 +6,7 @@
 # `review` environment, which only main may use. What asks is pull-request.yml, which runs as the change has it and
 # holds nothing that can write; its run starts this one.
 #
-# cv-worlds-worst-website calls this workflow at a pinned commit, from a review.yml of its own, so both repositories
+# cv-worlds-worst-website-scratch calls this workflow at a pinned commit, from a review.yml of its own, so both repositories
 # keep one rule. It judges only a `workflow_run`, so a caller moves its pin and its triggers in the same change.
 name: review
 # Named by the run that asked: its title (a pull request's, or the queue's commit's) and its workflow's name, which the

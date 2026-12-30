@@ -14,7 +14,7 @@ Agents keep these current, in the same PR as the change that affects them.
 | [`ON-THE-HOST.md`](ON-THE-HOST.md) | Running a part of the factory on the Mac against the local cluster: the workers, the gateway, the admin service, the GitHub worker, scratch copies of the two repositories, the red-team harness, the dependency sense, the smoke run, the line, the bench, the traffic generator, the flags. |
 | [`TYPESAFE.md`](TYPESAFE.md) | How the factory uses TypeSafe's Jev for typed judgements. |
 
-What is still to build is on GitHub: the [milestones](https://github.com/the-roganator/cv-software-factory/milestones), and [issues](https://github.com/the-roganator/cv-software-factory/issues) for follow-ups. A decision these documents leave open is Martin's: ask, don't assume an answer.
+What is still to build is on GitHub: the [milestones](https://github.com/the-roganator/cv-software-factory-scratch/milestones), and [issues](https://github.com/the-roganator/cv-software-factory-scratch/issues) for follow-ups. A decision these documents leave open is Martin's: ask, don't assume an answer.
 
 ## Reference
 

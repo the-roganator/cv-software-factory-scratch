@@ -22,7 +22,7 @@ export async function run(args: string[]): Promise<number> {
   const { values } = parseArgs({ args, options: { walk: { type: 'boolean', default: false } } });
   const { APP_URL, INGRESS_URL, SHARE_KEY_FILE } = process.env;
   if (!APP_URL) {
-    console.error('Set APP_URL to the app’s public address, such as http://website.localhost:8080.');
+    console.error('Set APP_URL to the app’s public address, such as http://website.localhost:9080.');
     return 2;
   }
   // The instrumentation goes in before the modules it patches are imported.

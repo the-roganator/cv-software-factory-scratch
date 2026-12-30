@@ -11,7 +11,7 @@
 # refusal, a change the schema refuses) stops the script, so the record holds only this policy's own answers.
 set -euo pipefail
 
-context="${KUBE_CONTEXT:-k3d-software-factory}"
+context="${KUBE_CONTEXT:-k3d-software-factory-scratch}"
 kubectl=(kubectl --context "$context")
 # REFUSALS_OUT writes the record elsewhere, as `make guardrails` takes it, and leaves deploy/test/ as it is.
 out="${REFUSALS_OUT:-$(dirname "$0")/../deploy/test/mark-refusals.json}"

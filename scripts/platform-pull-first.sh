@@ -11,7 +11,7 @@
 # whole, the chart's read included, and IMAGES the images (one a line) in place of the chart's, for the tests.
 set -uo pipefail
 
-node=${CLUSTER_NODE:-k3d-software-factory-server-0}
+node=${CLUSTER_NODE:-k3d-software-factory-scratch-server-0}
 tries=${TRIES:-3}
 limit=${LIMIT:-45}
 # Less than platform.yml's step is given (a test holds the sum), so it is this script, not the step's limit, that says

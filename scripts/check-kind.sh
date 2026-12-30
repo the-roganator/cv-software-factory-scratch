@@ -13,7 +13,7 @@
 # for one it made at the pull request's head already (docs/COMPONENTS/CI-PIPELINE.md#the-platform-check).
 set -uo pipefail
 
-APP='mrogan-software-factory[bot]'
+APP='the-roganator-scratch-factory[bot]'
 CONSOLE_PINS=deploy/overlays/local/console-image/kustomization.yaml
 FACTORY_PINS=deploy/overlays/local/factory-image/kustomization.yaml
 # The branch the merge queue makes for a pull request into main, its number the second group: the same expression as

@@ -506,7 +506,7 @@ if (import.meta.main) {
     console.error(`usage: node scripts/policy-hash.ts <${Object.keys(RECORDS).join(' | ')}>`);
     process.exit(2);
   }
-  const context = process.env.KUBE_CONTEXT ?? 'k3d-software-factory';
+  const context = process.env.KUBE_CONTEXT ?? 'k3d-software-factory-scratch';
   const manifests = render();
   const { problems, revision } = unlike(context, record, named(record, manifests));
   if (problems.length) {

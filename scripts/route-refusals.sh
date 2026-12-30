@@ -10,7 +10,7 @@
 # answer that is not a success stops the script, so the record holds only this policy's own answers.
 set -euo pipefail
 
-context="${KUBE_CONTEXT:-k3d-software-factory}"
+context="${KUBE_CONTEXT:-k3d-software-factory-scratch}"
 # REFUSALS_OUT writes the record elsewhere, as `make guardrails` takes it, and leaves deploy/test/ as it is.
 out="${REFUSALS_OUT:-$(dirname "$0")/../deploy/test/route-refusals.json}"
 policy="Policy website-routes failed"
