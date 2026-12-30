@@ -1,6 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
-- digest: sha256:c65a357f54fa554f56dd7ca351ef835c4aee6811101ca2ca564f4004ddbab129
+- digest: sha256:0436e94201b15075c8590b8aeb20a08c6aaef8af6ef275ce3fb39151a3964ec8
   name: console
   newName: ghcr.io/the-roganator/cv-software-factory-scratch/console
