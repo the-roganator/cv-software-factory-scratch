@@ -33,7 +33,7 @@ export class GitHubDouble {
   readonly #routes: { method: string; path: RegExp; route: Route }[] = [];
   readonly #clock: SimClock;
 
-  constructor(clock: SimClock, login = 'mrogan-software-factory[bot]') {
+  constructor(clock: SimClock, login = 'the-roganator-scratch-factory[bot]') {
     this.#clock = clock;
     const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
     this.app = {

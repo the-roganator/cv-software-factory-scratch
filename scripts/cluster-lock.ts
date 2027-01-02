@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The local cluster's one holder: a lock file, ~/.config/software-factory/cluster.lock (CLUSTER_LOCK for the tests),
+// The local cluster's one holder: a lock file, ~/.config/software-factory-scratch/cluster.lock (CLUSTER_LOCK for the tests),
 // which the try-the-line skill's `try begin` takes and its `try end` gives back, and which the Makefile's
 // `cluster-held` checks. It names the process of the holder's session or terminal, which lasts as long as the hold
 // should, not the command's own.
@@ -31,7 +31,7 @@ export interface Process {
 export type LockState =
   { kind: 'free' } | { kind: 'held'; lock: Lock; live: boolean } | { kind: 'unreadable'; why: string };
 
-export const defaultLockPath = (): string => join(homedir(), '.config', 'software-factory', 'cluster.lock');
+export const defaultLockPath = (): string => join(homedir(), '.config', 'software-factory-scratch', 'cluster.lock');
 
 /** What the lock file says. `alive` says whether the process still runs; one on another machine is taken as live. */
 export function readLock(path: string, alive: (p: Process) => boolean): LockState {

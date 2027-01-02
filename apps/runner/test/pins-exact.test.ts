@@ -384,7 +384,7 @@ describe('a package’s move, made by pnpm itself', { timeout: 120_000 }, () => 
     const key = readKey(newKey());
     const made: Made = {
       version: 1,
-      repository: 'the-roganator/cv-software-factory',
+      repository: 'the-roganator/cv-software-factory-scratch',
       run: '7',
       commit: 'a'.repeat(40),
       groups: [

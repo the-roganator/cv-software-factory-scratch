@@ -9,7 +9,7 @@
 # (scripts/policy-hash.ts), stopping if it does not, and writes there a record of every check, for `make guardrails`.
 set -euo pipefail
 
-context="${KUBE_CONTEXT:-k3d-software-factory}"
+context="${KUBE_CONTEXT:-k3d-software-factory-scratch}"
 kubectl=(kubectl --context "$context" -n factory)
 record=${1:-}
 taken=null

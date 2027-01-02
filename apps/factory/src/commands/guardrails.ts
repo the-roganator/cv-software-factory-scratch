@@ -6,7 +6,7 @@
  *
  * `--only` takes those proofs alone (repeat it for more). `--no-record` takes them and records nothing, so it runs from
  * any checkout: for trying a proof, never for its record. The store is the one `PGHOST` and the rest name, as the
- * proofs' role (`factory_proofs`), and `KUBE_CONTEXT` names the cluster (`k3d-software-factory` by default).
+ * proofs' role (`factory_proofs`), and `KUBE_CONTEXT` names the cluster (`k3d-software-factory-scratch` by default).
  */
 export const USAGE = '  factory guardrails [--only <proof>]... [--no-record]';
 

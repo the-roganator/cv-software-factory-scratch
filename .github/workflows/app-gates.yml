@@ -1,7 +1,7 @@
 # The app's gates (docs/COMPONENTS/SHARED-GATES.md): what a pull request to the app is judged by, beside its own lint,
 # types and tests.
 #
-# cv-worlds-worst-website calls this workflow at a pinned commit, from its pull requests and its merge queue. The gates'
+# cv-worlds-worst-website-scratch calls this workflow at a pinned commit, from its pull requests and its merge queue. The gates'
 # scripts come from this repository at that commit, and the probes and crawler from the factory-browser image its local
 # profile pins there, never from the change. The dependency gates take their exceptions from this repository's main,
 # whatever commit the caller pins.

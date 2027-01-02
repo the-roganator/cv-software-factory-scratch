@@ -10,7 +10,7 @@ import { MAX_STATE_BYTES, newKey, open, readKey, type State, seal } from '../../
 import { zipOf } from './zip-of.ts';
 
 /** The steps that hold the state's key (keep-state.ts): the last state opened to a file, and the next one sealed. */
-const REPOSITORY = 'the-roganator/cv-software-factory';
+const REPOSITORY = 'the-roganator/cv-software-factory-scratch';
 const KEY = readKey(newKey());
 
 const ZERO = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, UNKNOWN: 0 };

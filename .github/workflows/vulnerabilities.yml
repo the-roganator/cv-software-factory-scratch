@@ -1,7 +1,7 @@
 # The daily scan (docs/COMPONENTS/SECURITY-SCANNING.md#the-daily-scan) and the dependency graph (#the-dependency-graph
 # there), both read from the scanned repository's list, apps/factory/src/vulnerabilities/inventory.ts.
 #
-# cv-worlds-worst-website calls this workflow at a pinned commit, and grants `actions: read`, `contents: write`,
+# cv-worlds-worst-website-scratch calls this workflow at a pinned commit, and grants `actions: read`, `contents: write`,
 # `packages: read` and `security-events: write`, of which each job takes what it names below. The scripts, and Trivy's
 # and Syft's pins, come from this repository at the workflow's own commit, and the exceptions from its main alone; the
 # scanned repository's checkout is data, and nothing in it runs.

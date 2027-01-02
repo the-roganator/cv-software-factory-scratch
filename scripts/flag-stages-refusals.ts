@@ -338,7 +338,7 @@ function ask(context: string, read: FeatureFlag, c: Case): Answer {
 }
 
 if (import.meta.main) {
-  const context = process.env.KUBE_CONTEXT ?? 'k3d-software-factory';
+  const context = process.env.KUBE_CONTEXT ?? 'k3d-software-factory-scratch';
   // The Roles and the policy as the cluster runs them, or nothing asked.
   const taken = JSON.parse(
     execFileSync('node', [join(import.meta.dirname, 'policy-hash.ts'), 'flag-stages-refusals'], {
