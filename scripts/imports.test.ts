@@ -40,8 +40,8 @@ import {
   type Node,
   type SourceFile,
   SyntaxKind,
-} from 'typescript/ast';
-import { API } from 'typescript/sync';
+} from 'typescript/unstable/ast';
+import { API } from 'typescript/unstable/sync';
 import { afterAll, describe, expect, it } from 'vitest';
 import { codeOwners, martinsRule } from './review-routing.ts';
 
@@ -181,7 +181,7 @@ const typescript = new API({ cwd: ROOT });
 afterAll(() => typescript.close());
 function sourcesOf(root: string): (file: string) => SourceFile | undefined {
   const config = join(root, 'tsconfig.json');
-  const project = typescript.createSnapshot({ openProjects: [config] }).getConfiguredProject(config);
+  const project = typescript.updateSnapshot({ openProject: config }).getProject(config);
   return (file) => project?.program.getSourceFile(file);
 }
 

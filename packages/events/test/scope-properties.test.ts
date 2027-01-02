@@ -9,7 +9,7 @@
  * counterexample: `fc.assert(..., { seed, path })` replays it.
  */
 import { processorTime } from '@software-factory/testing';
-import * as fc from 'fast-check';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { inScope, scopesOverlap, sharedPath, touches } from '../src/line.ts';
 
